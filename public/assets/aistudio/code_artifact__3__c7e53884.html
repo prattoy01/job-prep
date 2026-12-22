@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>অ্যাডমিন প্যানেল — চাকরি প্রস্তুতি</title>
+    <!-- Google Fonts: Hind Siliguri & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Google Identity Services (OAuth 2.0 for Google Drive) -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Hind Siliguri', 'Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Hind Siliguri', 'Inter', system-ui, sans-serif; }
+    </style>
+</head>
+<body class="bg-[#F8FAF9] text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen transition-colors duration-200 overflow-x-hidden">
+
+    <!-- ==================== CLEAN LIGHT/DARK SIDEBAR (DESKTOP) ==================== -->
+    <aside class="hidden md:flex fixed inset-y-0 left-0 w-60 bg-white dark:bg-zinc-900 border-r border-zinc-200/80 dark:border-zinc-800 flex-col justify-between p-4 z-30">
+        <div class="space-y-6">
+            <div class="px-2 pt-1 flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-base shadow-sm shrink-0">⚙</div>
+                <div class="leading-tight min-w-0">
+                    <div class="font-bold text-base truncate">অ্যাডমিন প্যানেল</div>
+                    <div class="text-[11px] text-zinc-500 truncate">চাকরি প্রস্তুতি</div>
+                </div>
+            </div>
+            <nav id="desktopNav" class="space-y-1"></nav>
+        </div>
+
+        <div class="pt-4 border-t border-zinc-100 dark:border-zinc-800 space-y-2">
+            <button type="button" onclick="go('files')"
+                class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-xs font-bold transition-colors">
+                <span class="flex items-center gap-1.5">
+                    <span id="sideDriveDot" class="w-2 h-2 rounded-full bg-zinc-400"></span>
+                    <span>গুগল ড্রাইভ</span>
+                </span>
+                <span id="sideDriveState" class="text-[11px] text-zinc-500">অফলাইন</span>
+            </button>
+            <button type="button" onclick="toggleTheme()"
+                class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-xs font-bold transition-colors">
+                <span id="themeText">🌙 ডার্ক মোড</span>
+                <span class="text-zinc-400">থিম</span>
+            </button>
+            <div class="px-2 text-[11px] text-zinc-500 flex justify-between">
+                <span>মোট প্রশ্ন</span>
+                <strong id="sideCount" class="text-zinc-900 dark:text-zinc-200">0</strong>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== MOBILE HEADER ==================== -->
+    <header class="md:hidden sticky top-0 z-30 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-lg border-b border-zinc-200 dark:border-zinc-800 px-4 h-14 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">⚙</div>
+            <span class="font-bold text-sm">অ্যাডমিন প্যানেল</span>
+        </div>
+        <button type="button" onclick="toggleTheme()" class="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-xs">
+            <span id="themeIconM">🌙</span>
+        </button>
+    </header>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <main id="app" class="md:ml-60 max-w-5xl px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-12"></main>
+
+    <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+    <nav id="mobileNav" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-lg border-t border-zinc-200 dark:border-zinc-800 px-2 py-1.5 flex items-center justify-around gap-1"></nav>
+
+    <!-- ==================== CUSTOM CONFIRM MODAL ==================== -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-zinc-950/55 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <h3 id="confirmTitle" class="text-base font-bold">নিশ্চিত করুন</h3>
+            <p id="confirmMessage" class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed"></p>
+            <div class="flex items-center justify-end gap-2 pt-1">
+                <button id="confirmCancel" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">বাতিল</button>
+                <button id="confirmOk" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">হ্যাঁ, নিশ্চিত</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST ==================== -->
+    <div id="toast" class="hidden fixed bottom-20 md:bottom-6 right-5 z-50 px-4 py-2.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold shadow-xl"></div>
+
+    <!-- ==================== BASE QUESTIONS DATA ==================== -->
+    <script type="application/json" id="data">[{"s":"English","t":"Spelling","q":"Of the following, which word cannot be spelled from 'ADMINISTRATION'?","o":["Station","Tradition","Ration","Minister"],"a":3,"e":"প্রথম তিনটি বানানে (Station, Tradition, Ration) যে অক্ষরগুলো আছে তার সবগুলোই ADMINISTRATION বানানে আছে, কিন্তু Minister বানানে 'e' আছে যা ADMINISTRATION বানানে নেই।","x":"RU (লোকপ্রশাসন) 08-09, JU (লোকপ্রশাসন) 09-10"},{"s":"English","t":"Spelling","q":"Choose the correct spelling.","o":["Aigiance","Alegiance","Allegiance","Aligeance"],"a":2,"e":"Allegiance (আনুগত্য, বশ্যতা)","x":"BSMRSTU (F) 15-16"},{"s":"English","t":"Spelling","q":"Choose the correct spelling.","o":["Aukward","Awkword","Akward","Awkward"],"a":3,"e":"Awkward (বিব্রত, বেমানান)","x":"NBR সহকারী রাজস্ব কর্মকর্তা-১৫"},{"s":"English","t":"Spelling","q":"Choose the correct spelling.","o":["Admissible","Admisable","Admisible","Addmissible"],"a":0,"e":"Admissible ((আদালতে) গ্রহণযোগ্য)","x":"BSMRSTU (F) 15-16"},{"s":"English","t":"Spelling","q":"Which one is correctly spelled?","o":["Awfull","Awafull","Aweful","Awful","Awoeful"],"a":3,"e":"Awful (ভয়ংকর, ভীষণ)","x":"CU (E) 09-10, CU (I) 16-17"},{"s":"English","t":"Spelling","q":"The correct spelling is","o":["adolescence","adolessence","adoloscence","Adolesense"],"a":0,"e":"Adolescence (নবযৌবন, বয়ঃসন্ধি)","x":"RU (A-জোড়) 15-16, BSMRSTU (E) 15-16, RU (A1) 18-19"},{"s":"English","t":"Spelling","q":"Choose the correctly spelt word.","o":["acommodate","accomodate","acomodate","accommodate"],"a":3,"e":"Accommodate (আবাসিত করা) — double c, double m।","x":"জনতা ব্যাংক লি. এক্সিকিউটিভ অফিসার-১৭"},{"s":"English","t":"Spelling","q":"The proper spelling is – (ও:টোনোমাচ্-স্বায়ত্তশাসিত)","o":["Autonomouse","Autonomous","Autonomes","Autonomus"],"a":1,"e":"Autonomous (স্বায়ত্তশাসিত)","x":"BSMRSTU (E) 15-16"},{"s":"English","t":"Spelling","q":"Choose the correct spelling. (অ্যাবারিজিনিজ- আদিবাসী)","o":["abborigines","aboriginnes","aborigines","aboregenes"],"a":2,"e":"Aborigines (আদিবাসী)","x":"JnU (D) 15-16"},{"s":"English","t":"Spelling","q":"Which is the correct spelling?","o":["Approvel","Approval","Aproval","Aprovel"],"a":1,"e":"Approval (অনুমোদন)","x":"JnU (D) 12-13, SESIP সহকারী থানা মাধ্যমিক শিক্ষা কর্মকর্তা-১৫"},{"s":"English","t":"Spelling","q":"Choose the correctly spelt word.","o":["acquaintence","acquantance","acquentence","acquaintance"],"a":3,"e":"Acquaintance (প্রত্যক্ষ পরিচিতি)","x":"প্রাথমিক সহকারী শিক্ষক-১০, JU (H) 13-14, ১২তম প্রভাষক নিবন্ধন-১৫, RU (E-বিজোড়) 16-17, JU (F) 17-18, জনতা ব্যাংক লি. এক্সিকিউটিভ অফিসার-১৭, BPI সহকারী পরিচালক-২০"},{"s":"English","t":"Spelling","q":"Choose the correctly spelt words: (অ্যাসাইলাম- আশ্রয়, নিরাপত্তা, পাগলা গারদ)","o":["assylum","assylam","asylum","asylam"],"a":2,"e":"Asylum (আশ্রয়, নিরাপত্তা, পাগলা গারদ)","x":"RU (E-জোড়) 14-15"},{"s":"English","t":"Spelling","q":"Select the correctly spelt word:","o":["Ascesment","Assesment","Asessment","Assessment"],"a":3,"e":"Assessment (মূল্য নির্ধারণ)","x":"প্রাথমিক সহ: শিক্ষক-১০, JU (H) 11-12, প্রাক-প্রাথমিক সহ: শিক্ষক (ডেলটা)-১৪"},{"s":"English","t":"Spelling","q":"Select the correctly spelt word:","o":["Arbitariness","Arbitrariness","Arbitrainess","Arbritariness","Arbitrarines"],"a":1,"e":"Arbitrariness (স্বেচ্ছাচারিতা)","x":"Junior Officer (Pubali Bank) 12"},{"s":"English","t":"Spelling","q":"কোনটি শুদ্ধ বানান?","o":["Addultration","Adultration","Adulteration","Addulteration"],"a":2,"e":"Adulteration (ভেজাল, অপমিশ্রণ)","x":"প্রাথমিক প্রধান শিক্ষক-০৯, প্রাক-প্রাথমিক সহকারী শিক্ষক (পদ্মা)-১৩, মাধ্যমিক ও উচ্চ শিক্ষা অধিদপ্তরের প্রদর্শক-২১"},{"s":"English","t":"Spelling","q":"Select the word having correct spelling.","o":["Awereness","Awareness","Awarness","Awarenes"],"a":1,"e":"Awareness (সচেতনতা)","x":"Exim Bank-04"},{"s":"English","t":"Spelling","q":"Choose the correct spelling. (আমেচার/অ্যামেচার-শৌখিন, অপেশাদার)","o":["Amature","Ammateur","Amateur","Amaateur"],"a":2,"e":"Amateur (শৌখিন, অপেশাদার)","x":"RU (বাণিজ্য) 05-06"},{"s":"English","t":"Spelling","q":"Which one is correct?","o":["Allingment","Aligment","Alignment","Alingment"],"a":2,"e":"Alignment (শ্রেণিবদ্ধকরণ)","x":"JU 09-10"},{"s":"English","t":"Spelling","q":"No spelling error occurs in-","o":["anonimus","anonimous","anonymus","anonymous"],"a":3,"e":"Anonymous (নামহীন, বেনামী)","x":"NU (বিজ্ঞান) 10-11"},{"s":"English","t":"Spelling","q":"Choose the correct spelling-","o":["Abattoir","Abatoir","Abottoire","Abattoier"],"a":0,"e":"Abattoir (কসাইখানা)","x":"IU (B) 10-11, IU (G) 16-17"},{"s":"English","t":"Spelling","q":"The correct spelling is-","o":["Aborence","Abhorence","Abborrence","Abhorrence"],"a":3,"e":"Abhorrence (তীব্র ঘৃণা)","x":"প্রযোজক বিটিভি (গ্রেড ২)-০৬"},{"s":"English","t":"Spelling","q":"Which is the correct spelling?","o":["Aquarium","Aquirium","Aquerium","Aqurium"],"a":0,"e":"Aquarium (কাঁচের মৎস্যাধার)","x":"RU (সমাজকর্ম) 06-07"},{"s":"English","t":"Spelling","q":"The correct spelling is –","o":["asurance","assurance","asuarance","assuarance"],"a":1,"e":"Assurance (নিশ্চয়তা, আশ্বাস)","x":"সহকারী কৃষি কর্মকর্তা-১৬, DU (B) 07-08, DU (B) 19-20"},{"s":"English","t":"Spelling","q":"Correct spelling is –","o":["antidluvian","antedeluvian","antediluvian","antideluvian"],"a":2,"e":"Antediluvian (আদিম, অতিপ্রাচীন)","x":"DU 07-08"},{"s":"English","t":"Spelling","q":"Which one is correctly spelt word? (অ্যানাইলেশন, পূর্ণধ্বংস)","o":["anihelation","annihllation","annihilation","anihilation"],"a":2,"e":"Annihilation (সম্পূর্ণ ধ্বংস, পুরো বিনাশ)","x":"IU (B) 16-17"},{"s":"English","t":"Spelling","q":"Select the correct word.","o":["Accommodation","Acommodation","Accomodation","Accommodetion"],"a":0,"e":"Accommodation (বাসস্থান) — double c, double m।","x":"JnU (D) 13-14, IU (B) 14-15, RU (E) 11-12, RU (A) 19-20, DU চ 19-20, প্রতিরক্ষা মন্ত্রণালয়ের সিভিলিয়ান স্টাফ অফিসার-১৬"},{"s":"English","t":"Spelling","q":"Choose the correct spelling.","o":["Aesthettics","Aesthttics","Asthettics","Aesthetics"],"a":3,"e":"Aesthetics (নন্দনতত্ত্ব)","x":"BSMRSTU (G) 15-16"},{"s":"English","t":"Spelling","q":"Choose the correctly spelt word:","o":["Accilerate","Accelerate","Accelerrate","Accilarate"],"a":1,"e":"Accelerate (ত্বরান্বিত করা, গতিবৃদ্ধি করা)","x":"31st BCS, প্রাক-প্রাথমিক সহকারী শিক্ষক (আলফা)-১৪, DU (C) 18-19"},{"s":"English","t":"Spelling","q":"কোন বানানটি শুদ্ধ?","o":["Aniversary","Anniverssary","Anniversary","Aniverrsary"],"a":2,"e":"Anniversary (বার্ষিকী)","x":"বাংলাদেশ ডাক বিভাগের পোস্টম্যান-২০"},{"s":"English","t":"Spelling","q":"What is the correct spelling?","o":["Acknowledgement","Acknowladgement","Acknowlegement","Acknowledgament"],"a":0,"e":"Acknowledgement (প্রাপ্তিস্বীকার)","x":"প্রাথমিক প্রধান শিক্ষক-৯৩, প্রাণী সম্পদ অধিদপ্তরের ভিএফএ/কম্পাউন্ডার-২০"},{"s":"English","t":"Spelling","q":"Choose the correct spelling.","o":["apprihend","apprihand","apprehend","apprehand"],"a":2,"e":"Apprehend (উপলব্ধি করা, গ্রেফতার করা)","x":"খাদ্য পরিদর্শক/উপ-খাদ্য পরিদর্শক-০৯"},{"s":"English","t":"Spelling","q":"Choose the correct one. (অ্যাজমা- হাঁপানি, শ্বাসকষ্ট)","o":["asthma","azthma","aesthma","agethma"],"a":0,"e":"Asthma (হাঁপানি রোগ)","x":"RU 07-08, RU 10-11"},{"s":"English","t":"Spelling","q":"Choose the correct spelling.","o":["ascertain","assertain","asertain","asartain"],"a":0,"e":"Ascertain (নিশ্চিত করা)","x":"27th BCS, সহকারী আবহাওয়াবিদ-০০, DU (A) 01-02, DU (D) 03-04, NU (মানবিক) 11-12, RU (ফোকলোর) 09-10, RU (B-Law) 12-13, IU (G) 11-12, JU (C-1) 13-14, প্রাথমিক সহকারী শিক্ষক (৩য় পর্যায়)-১৯"},{"s":"English","t":"Spelling","q":"Select the correct spelling.","o":["Archiology","Archaeology","Archeaology","Archealogy"],"a":1,"e":"Archaeology (প্রত্নতত্ত্ব)","x":"JU (E) 17-18"},{"s":"English","t":"Spelling","q":"Choose the correct spelling.","o":["anouncement","asassination","aggresive","annihilate"],"a":3,"e":"Annihilate (সম্পূর্ণরূপে ধ্বংস করা)","x":"NU 03-04"},{"s":"English","t":"Spelling","q":"Choose the correct spelling.","o":["apropriate","appropriet","appropriate","appropreate"],"a":2,"e":"Appropriate (সঠিক)","x":"উপ-খাদ্য পরিদর্শক-০৯, সাউথইস্ট ব্যাংক-০৯, সাউথইস্ট ব্যাংক-১১, সোনালী ব্যাংক-১০, IU (G) 16-17"},{"s":"English","t":"Spelling","q":"Choose the correct spelling.","o":["authoratative","authoritative","autheritative","athoratative"],"a":1,"e":"Authoritative (কর্তৃত্বপূর্ণ, নির্ভরযোগ্য)","x":"খাদ্য পরিদর্শক/উপ-খাদ্য পরিদর্শক-০৯, Eastern Bank-05, 44th BCS"},{"s":"English","t":"Spelling","q":"কোনটি শুদ্ধ বানান?","o":["Aleviation","Alleviation","Alliviation","Aliviation"],"a":1,"e":"Alleviation (উপশম, লাঘব)","x":"প্রাথমিক সহকারী শিক্ষক-১০"},{"s":"English","t":"Spelling","q":"কোনটি শুদ্ধ বানান?","o":["Acheivement","Acheivment","Achievement","Achevement"],"a":2,"e":"Achievement (অর্জন, সিদ্ধিলাভ, কৃতিত্ব)","x":"প্রাথমিক সহকারী শিক্ষক (সুরমা)-১২, প্রাথমিক সহকারী শিক্ষক (বুড়িগঙ্গা)-১৮, IU (G) 16-17, CAAB এর এয়ারপোর্ট লিডার-২৪"},{"s":"English","t":"Spelling","q":"কোনটি শুদ্ধ বানান?","o":["Asignment","Asignement","Assignment","Assignement"],"a":2,"e":"Assignment (নির্ধারিত কাজ, বরাদ্দ)","x":"প্রাথমিক সহকারী শিক্ষক-১০, সাউথইস্ট ব্যাংক-১২"},{"s":"English","t":"Spelling","q":"Which one is the correct spelling?","o":["Asassination","Assasination","Assassination","Asasination"],"a":2,"e":"Assassination (গুপ্তহত্যা)","x":"CU (E) 07-08, RU (অর্থনীতি) 09-10, RU (E-odd) 12-13, IU (G) 12-13, সমাজসেবা অধিদপ্তরের ফিল্ড সুপারভাইজার-১৮"},{"s":"English","t":"Spelling","q":"Choose the correct spelling.","o":["Accessories","Accssories","Accesories","Accesiories"],"a":0,"e":"Accessories (সহায়ক বস্তুসমূহ)","x":"DU (A) 08-09, স্বাস্থ্য ও পরিবারকল্যাণ মন্ত্রণালয়ের হেলথ কেয়ার প্রোভাইডার-১৮"},{"s":"English","t":"Spelling","q":"কোনটি শুদ্ধ বানান?","o":["Agreable","Agreeable","Agreeabel","Agreabel"],"a":1,"e":"Agreeable (সম্মত, মনোরম)","x":"প্রাথমিক সহকারী শিক্ষক-১০, প্রাথমিক সহকারী শিক্ষক (সুরমা)-১২"},{"s":"বাংলা","t":"সাহিত্য","q":"বাংলাদেশের জাতীয় কবি কে?","o":["জসীমউদ্দীন","কাজী নজরুল ইসলাম","রবীন্দ্রনাথ ঠাকুর","জীবনানন্দ দাশ"],"a":1,"e":"কাজী নজরুল ইসলাম বাংলাদেশের জাতীয় কবি।","x":"নমুনা"},{"s":"বাংলা","t":"সাহিত্য","q":"'গীতাঞ্জলি' কার লেখা?","o":["রবীন্দ্রনাথ ঠাকুর","কাজী নজরুল ইসলাম","মাইকেল মধুসূদন দত্ত","বঙ্কিমচন্দ্র"],"a":0,"e":"১৯১৩ সালে গীতাঞ্জলির জন্য রবীন্দ্রনাথ ঠাকুর নোবেল পুরস্কার লাভ করেন।","x":"নমুনা"},{"s":"English","t":"Vocabulary","q":"Synonym of 'Abundant' is","o":["Scarce","Plentiful","Tiny","Rare"],"a":1,"e":"Abundant অর্থ প্রচুর; এর সমার্থক শব্দ Plentiful।","x":"নমুনা"},{"s":"গণিত","t":"শতকরা","q":"২০০ এর ১৫% কত?","o":["১৫","২০","৩০","৩৫"],"a":2,"e":"২০০ × ১৫ ÷ ১০০ = ৩০","x":"নমুনা"},{"s":"গণিত","t":"বীজগণিত","q":"২x + ৫ = ১৫ হলে x = ?","o":["৪","৫","৬","১০"],"a":1,"e":"২x = ১০, তাই x = ৫","x":"নমুনা"},{"s":"সাধারণ জ্ঞান","t":"বাংলাদেশ","q":"বাংলাদেশের স্বাধীনতা দিবস কবে?","o":["২১ ফেব্রুয়ারি","২৬ মার্চ","১৪ এপ্রিল","১৬ ডিসেম্বর"],"a":1,"e":"","x":"নমুনা"},{"s":"সাধারণ জ্ঞান","t":"বাংলাদেশ","q":"বাংলাদেশের জাতীয় ফুল কোনটি?","o":["গোলাপ","পদ্ম","শাপলা","বেলি"],"a":2,"e":"","x":"নমুনা"},{"s":"বিজ্ঞান","t":"সাধারণ বিজ্ঞান","q":"পানির রাসায়নিক সংকেত কোনটি?","o":["CO2","H2O","O2","NaCl"],"a":1,"e":"","x":"নমুনা"},{"s":"ICT","t":"কম্পিউটার","q":"১ বাইট = কত বিট?","o":["৪","৮","১৬","৩২"],"a":1,"e":"","x":"নমুনা"}]</script>
+
+    <!-- ==================== BASE TOPIC NOTES DATA ==================== -->
+    <script type="application/json" id="notesData">{"English|Vocabulary":[{"title":"Abundant (প্রচুর)","desc":"Synonym: Plentiful, Ample, Copious • Antonym: Scarce, Rare, Meager"},{"title":"শব্দ মনে রাখার কৌশল","desc":"Root word, Prefix ও Suffix মিলিয়ে পড়লে একটি শব্দ থেকে ৫-৬টি নতুন শব্দ সহজে মনে থাকে।"}],"বাংলা|সাহিত্য":[{"title":"কাজী নজরুল ইসলাম (১৮৯৯–১৯৭৬)","desc":"বাংলাদেশের জাতীয় কবি ও বিদ্রোহী কবি। উল্লেখযোগ্য কাব্য: অগ্নিবীণা, বিষের বাঁশি, সাম্যবাদী।"},{"title":"রবীন্দ্রনাথ ঠাকুর (১৮৬১–১৯৪১)","desc":"১৯১৩ সালে গীতাঞ্জলি (Song Offerings) কাব্যের জন্য এশিয়ার প্রথম নোবেল পুরস্কার লাভ করেন।"}],"গণিত|শতকরা":[{"title":"মৌলিক সূত্র","desc":"কোনো সংখ্যার x% = (সংখ্যা × x) ÷ ১০০। যেমন: ২০০ এর ১৫% = (২০০ × ১৫) ÷ ১০০ = ৩০।"},{"title":"শর্টকাট টিপস","desc":"১০% বের করতে সংখ্যাটির শেষ থেকে এক ঘর আগে দশমিক বসান; ৫% হলো ১০% এর অর্ধেক।"}],"গণিত|বীজগণিত":[{"title":"সরল সমীকরণ সমাধান","desc":"পক্ষান্তর করলে চিহ্ন বদলায় (+ হলে -, × হলে ÷)। যেমন: ২x + ৫ = ১৫ ⇒ ২x = ১০ ⇒ x = ৫।"}],"সাধারণ জ্ঞান|বাংলাদেশ":[{"title":"জাতীয় দিবসসমূহ","desc":"শহীদ দিবস: ২১ ফেব্রুয়ারি • স্বাধীনতা দিবস: ২৬ মার্চ • বিজয় দিবস: ১৬ ডিসেম্বর।"},{"title":"জাতীয় প্রতীকসমূহ","desc":"জাতীয় ফুল: সাদা শাপলা • জাতীয় ফল: কাঁঠাল • জাতীয় পাখি: দোয়েল • জাতীয় মাছ: ইলিশ।"}],"বিজ্ঞান|সাধারণ বিজ্ঞান":[{"title":"গুরুত্বপূর্ণ রাসায়নিক সংকেত","desc":"পানি: H₂O • কার্বন ডাই-অক্সাইড: CO₂ • খাবার লবণ: NaCl • অক্সিজেন: O₂।"}],"ICT|কম্পিউটার":[{"title":"মেমোরি একক","desc":"৪ বিট = ১ নিবল • ৮ বিট = ১ বাইট • ১০২৪ বাইট = ১ কিলোবাইট (KB) • ১০২৪ KB = ১ মেগাবাইট (MB)।"}]}</script>
+
+    <!-- ==================== BASE SPELLING WORDS DATA ==================== -->
+    <script type="application/json" id="wordsData">[{"id":1,"word":"Abattoir","pron":"অ্যাবোঠোয়া","meaning":"কসাইখানা"},{"id":2,"word":"Abbreviate","pron":"","meaning":"শব্দ সংক্ষিপ্ত করা"},{"id":3,"word":"Abbreviation","pron":"","meaning":"শব্দ সংক্ষেপণ"},{"id":4,"word":"Aberrance","pron":"","meaning":"বিপথে গমন"},{"id":5,"word":"Abhorrence","pron":"","meaning":"তীব্র ঘৃণা"},{"id":6,"word":"Abundance","pron":"","meaning":"প্রাচুর্য"},{"id":7,"word":"Accommodate","pron":"","meaning":"আবাসিত করা"},{"id":8,"word":"Accommodation","pron":"","meaning":"বাসস্থান"},{"id":9,"word":"Acceleration","pron":"","meaning":"বেগ বৃদ্ধি, ত্বরণ, ত্বরয়ণ"},{"id":10,"word":"Accelerate","pron":"অ্যাকসেলারেট","meaning":"ত্বরান্বিত করা, গতিবৃদ্ধি করা"},{"id":11,"word":"Acceptance","pron":"","meaning":"গ্রহণ, সম্মতি প্রদান"},{"id":12,"word":"Accessory/Accessary","pron":"","meaning":"অতিরিক্ত","variants":["Accessory","Accessary"]},{"id":13,"word":"Accessories","pron":"","meaning":"সহায়ক বস্তুসমূহ"},{"id":14,"word":"Accession","pron":"","meaning":"বৃদ্ধি বা যোগ"},{"id":15,"word":"Accomplish","pron":"","meaning":"সম্পাদন করা"},{"id":16,"word":"Accomplishment","pron":"","meaning":"সম্পাদন"},{"id":17,"word":"Accuracy","pron":"","meaning":"সঠিকতা, যথার্থতা"},{"id":18,"word":"Accurate","pron":"","meaning":"সঠিক, যথার্থ"},{"id":19,"word":"Accompany","pron":"","meaning":"সহচর্য দেয়া, সঙ্গী হওয়া"},{"id":20,"word":"Accordance","pron":"","meaning":"মিল"},{"id":21,"word":"Accrescence","pron":"","meaning":"ক্রমিক বৃদ্ধি"},{"id":22,"word":"Accumulate","pron":"","meaning":"জড়ো করা, পুঞ্জীভূত করা"},{"id":23,"word":"Accumulation","pron":"","meaning":"জড়ো করা, সংগ্রহ"},{"id":24,"word":"Accustom","pron":"","meaning":"অভ্যস্ত করা"},{"id":25,"word":"Achievement","pron":"","meaning":"অর্জন, সিদ্ধিলাভ, কৃতিত্ব"},{"id":26,"word":"Acknowledgement","pron":"","meaning":"প্রাপ্তিস্বীকার","variants":["Acknowledgement","Acknowledgment"]},{"id":27,"word":"Acquaintance","pron":"","meaning":"প্রত্যক্ষ পরিচিতি"},{"id":28,"word":"Acquiescence","pron":"","meaning":"মৌন সম্মতি"},{"id":29,"word":"Acquire","pron":"","meaning":"অর্জন করা"},{"id":30,"word":"Acquittance","pron":"","meaning":"ঋণ পরিশোধ"},{"id":31,"word":"Acquittal","pron":"","meaning":"খালাস, মুক্তি"},{"id":32,"word":"Across","pron":"","meaning":"আড়াআড়িভাবে"},{"id":33,"word":"Allergy","pron":"অ্যালারজি","meaning":"বিরাগ, বিতৃষ্ণা"},{"id":34,"word":"Allegation","pron":"","meaning":"দোষারোপ"},{"id":35,"word":"Allegiance","pron":"","meaning":"আনুগত্য, বশ্যতা"},{"id":36,"word":"Alleviation","pron":"অ্যালিভিয়েশন","meaning":"উপশম, লাঘব"},{"id":37,"word":"Alliance","pron":"অ্যালায়েন্স","meaning":"রাষ্ট্রসংঘ, মৈত্রী, জোট"},{"id":38,"word":"Alliteration","pron":"","meaning":"ব্যঞ্জনবর্ণের পুনরাবৃত্তি"},{"id":39,"word":"Allocation","pron":"","meaning":"বিভাজন, বণ্টন"},{"id":40,"word":"Allottee","pron":"","meaning":"অংশপ্রাপক"},{"id":41,"word":"Allowance","pron":"","meaning":"ভাতা, ছাড়, ডিসকাউন্ট"},{"id":42,"word":"Alternation","pron":"","meaning":"পালাক্রমে সংগঠন"},{"id":43,"word":"Allurement","pron":"","meaning":"প্রলোভন, সংলোভন"},{"id":44,"word":"Allusion","pron":"","meaning":"পরোক্ষভাবে উল্লেখ"},{"id":45,"word":"Altogether","pron":"","meaning":"সম্পূর্ণভাবে, সর্বতোভাবে"},{"id":46,"word":"Aluminium","pron":"","meaning":"এলুমিনিয়াম","variants":["Aluminium","Aluminum"]},{"id":47,"word":"Ambassador","pron":"অ্যামবাসেডা","meaning":"রাষ্ট্রদূত"},{"id":48,"word":"Amelioration","pron":"","meaning":"অপেক্ষাকৃত উন্নতিবিধান"},{"id":49,"word":"Ancillary","pron":"","meaning":"আনুষঙ্গিক, সহায়ক"},{"id":50,"word":"Annihilate","pron":"অ্যানাইলেইট","meaning":"সম্পূর্ণরূপে ধ্বংস করা"},{"id":51,"word":"Annihilation","pron":"","meaning":"সম্পূর্ণ ধ্বংস, পুরো বিনাশ"},{"id":52,"word":"Announcement","pron":"","meaning":"ঘোষণা"},{"id":53,"word":"Anonymous","pron":"","meaning":"নামহীন, বেনামী"},{"id":54,"word":"Antediluvian","pron":"","meaning":"আদিম, অতিপ্রাচীন"},{"id":55,"word":"Anxiety","pron":"","meaning":"দুশ্চিন্তা, উদ্বেগ"},{"id":56,"word":"Apparatus","pron":"","meaning":"যন্ত্রপাতি"},{"id":57,"word":"Apparent","pron":"","meaning":"দৃষ্টিগোচর, স্পষ্টত প্রতীয়মান"},{"id":58,"word":"Appearance","pron":"","meaning":"চেহারা"},{"id":59,"word":"Appellation","pron":"","meaning":"নাম, খেতাব, পদবি"},{"id":60,"word":"Appendix","pron":"","meaning":"পরিশিষ্ট"},{"id":61,"word":"Appetence","pron":"","meaning":"তীব্র আকাঙ্ক্ষা"},{"id":62,"word":"Appointment","pron":"","meaning":"চাকরি, নিয়োগ"},{"id":63,"word":"Appreciate","pron":"","meaning":"উপলব্ধি করা, মূল্যায়ন করা"},{"id":64,"word":"Apprehension","pron":"","meaning":"চেতনা, টের, গ্রেফতার"},{"id":65,"word":"Address","pron":"","meaning":"ঠিকানা"},{"id":66,"word":"Addressee","pron":"","meaning":"প্রাপক"},{"id":67,"word":"Adequate","pron":"","meaning":"পর্যাপ্ত"},{"id":68,"word":"Adherence","pron":"","meaning":"সংলগ্নতা"},{"id":69,"word":"Admissible","pron":"","meaning":"(আদালতে) গ্রহণযোগ্য"},{"id":70,"word":"Admissibility","pron":"","meaning":"গ্রহণযোগ্যতা, অনুমোদন"},{"id":71,"word":"Admittance","pron":"","meaning":"প্রবেশের অনুমতি"},{"id":72,"word":"Admission","pron":"","meaning":"ভর্তি, প্রবেশাধিকার"},{"id":73,"word":"Administer","pron":"","meaning":"পরিচালনা/শাসন করা"},{"id":74,"word":"Adolescence","pron":"","meaning":"নবযৌবন, বয়ঃসন্ধি"},{"id":75,"word":"Adoration","pron":"","meaning":"আরাধনা, ভক্তি"},{"id":76,"word":"Adulteration","pron":"","meaning":"ভেজাল, অপমিশ্রণ"},{"id":77,"word":"Adultery","pron":"অ্যাডালটেরি","meaning":"ব্যভিচার"},{"id":78,"word":"Advantage","pron":"","meaning":"সুবিধা, সুযোগ"},{"id":79,"word":"Aegis","pron":"ঈজেস","meaning":"প্রতিরোধ-ব্যবস্থা"},{"id":80,"word":"Aerial","pron":"","meaning":"বায়বীয়, অশরীরী"},{"id":81,"word":"Aeronaut","pron":"অ্যারানউট","meaning":"বিমানচালক"},{"id":82,"word":"Aesthetic, (-s, -ism)","pron":"","meaning":"নান্দনিক, নন্দনতত্ত্ব","variants":["Aesthetic","Aesthetics","Aestheticism"]},{"id":83,"word":"Affluence","pron":"","meaning":"প্রাচুর্য, সমৃদ্ধি"},{"id":84,"word":"Afforestation","pron":"","meaning":"বনীকরণ, বনায়ন"},{"id":85,"word":"Affront","pron":"অফ্রান্ট","meaning":"অসম্মান, অপমান"},{"id":86,"word":"Aggravate","pron":"অ্যাগ্রেভেইট","meaning":"অধিকতর খারাপ করা"},{"id":87,"word":"Agglomeration","pron":"","meaning":"পিণ্ডিভবন"},{"id":88,"word":"Agglutination","pron":"","meaning":"জমাটবদ্ধতা"},{"id":89,"word":"Aggrandizement","pron":"","meaning":"ক্ষমতা, পদ, সম্পদের বৃদ্ধি"},{"id":90,"word":"Aggregate","pron":"","meaning":"সমষ্টি করা, সমগ্রীভূত করা"},{"id":91,"word":"Aggression","pron":"","meaning":"আগ্রাসন, হামলা"},{"id":92,"word":"Aggressive","pron":"","meaning":"আগ্রাসী, আক্রমণাত্মক"},{"id":93,"word":"Agreement","pron":"","meaning":"চুক্তি, মিল, ঐক্য"},{"id":94,"word":"Aisle","pron":"আইল","meaning":"মধ্যবর্তী সরু পথ"},{"id":95,"word":"Alcohol","pron":"","meaning":"অ্যালকোহল, সুরা"},{"id":96,"word":"Alienation","pron":"এইলে-নেইশন","meaning":"হস্তান্তর"},{"id":97,"word":"Alignment","pron":"অ্যালাইমেন্ট","meaning":"শ্রেণিবদ্ধকরণ"},{"id":98,"word":"Allegory","pron":"","meaning":"রূপক কবিতা"},{"id":99,"word":"Apprehend","pron":"","meaning":"উপলব্ধি করা, গ্রেফতার করা"},{"id":100,"word":"Approval","pron":"","meaning":"অনুমোদন"},{"id":101,"word":"Appropriate","pron":"","meaning":"সঠিক"},{"id":102,"word":"Aquarium","pron":"","meaning":"কাঁচের মৎস্যাধার"},{"id":103,"word":"Archaeology","pron":"আর্কিওলজি","meaning":"প্রত্নতত্ত্ব"},{"id":104,"word":"Arithmetic","pron":"","meaning":"অঙ্কশাস্ত্র, পাটিগণিত"},{"id":105,"word":"Arrogance","pron":"অ্যারোগেন্স","meaning":"ঔদ্ধত্য"},{"id":106,"word":"Artillery","pron":"","meaning":"গোলন্দাজ বাহিনী"},{"id":107,"word":"Ascertain","pron":"অ্যাসারটেইন","meaning":"নিশ্চিত করা"},{"id":108,"word":"Assassination","pron":"","meaning":"গুপ্তহত্যা (রাজনৈতিক ক্ষেত্রে)"},{"id":109,"word":"Assent","pron":"","meaning":"সম্মতি/অনুমোদন দেয়া"},{"id":110,"word":"Assessment","pron":"","meaning":"মূল্য নির্ধারণ"},{"id":111,"word":"Assign","pron":"","meaning":"বরাদ্দ করা, নির্দিষ্ট করে দেয়া"},{"id":112,"word":"Assistance","pron":"","meaning":"সহযোগিতা"},{"id":113,"word":"Assonance","pron":"","meaning":"স্বরধ্বনির মিল, স্বরসাদৃশ্য"},{"id":114,"word":"Asthma","pron":"অ্যাজমা","meaning":"হাঁপানি রোগ"},{"id":115,"word":"Atheist","pron":"এইথিস্ট","meaning":"নাস্তিক"},{"id":116,"word":"Athletic","pron":"","meaning":"ক্রীড়া সম্বন্ধীয়"},{"id":117,"word":"Atrabilious","pron":"","meaning":"বদমেজাজি"},{"id":118,"word":"Atrophy","pron":"","meaning":"ক্ষয়, ক্ষয়িষ্ণু"},{"id":119,"word":"Attain","pron":"","meaning":"অর্জন করা"},{"id":120,"word":"Attainment","pron":"","meaning":"অর্জন"},{"id":121,"word":"Attempt","pron":"","meaning":"প্রচেষ্টা"},{"id":122,"word":"Attendance","pron":"","meaning":"সেবা, উপস্থিতি"},{"id":123,"word":"Attention","pron":"","meaning":"মনোযোগ"},{"id":124,"word":"Attorney","pron":"","meaning":"আম মোক্তার"},{"id":125,"word":"Auditorium","pron":"","meaning":"শ্রবণশালা, মিলনায়তন"},{"id":126,"word":"Aurum","pron":"","meaning":"স্বর্ণ, সোনা"},{"id":127,"word":"Authentic","pron":"অথেনটিক","meaning":"বিশুদ্ধ, খাঁটি, সত্য"},{"id":128,"word":"Authoritative","pron":"","meaning":"কর্তৃত্বপূর্ণ, নির্ভরযোগ্য"},{"id":129,"word":"Autobiography","pron":"","meaning":"আত্মজীবনী, আত্মচরিত"},{"id":130,"word":"Auxiliary","pron":"","meaning":"সহায়ক"},{"id":131,"word":"Awful/ Awfully","pron":"","meaning":"ভয়ংকর, ভীষণ","variants":["Awful","Awfully"]},{"id":132,"word":"Awkward","pron":"","meaning":"বিব্রত, বেমানান"},{"id":133,"word":"Administration","pron":"","meaning":"প্রশাসন","examOnly":true},{"id":134,"word":"Autonomous","pron":"ও:টোনোমাচ্","meaning":"স্বায়ত্তশাসিত","examOnly":true},{"id":135,"word":"Aborigines","pron":"অ্যাবারিজিনিজ","meaning":"আদিবাসী","examOnly":true},{"id":136,"word":"Asylum","pron":"অ্যাসাইলাম","meaning":"আশ্রয়, নিরাপত্তা, পাগলা গারদ","examOnly":true},{"id":137,"word":"Arbitrariness","pron":"","meaning":"স্বেচ্ছাচারিতা","examOnly":true},{"id":138,"word":"Awareness","pron":"","meaning":"সচেতনতা","examOnly":true},{"id":139,"word":"Amateur","pron":"আমেচার/অ্যামেচার","meaning":"শৌখিন, অপেশাদার","examOnly":true},{"id":140,"word":"Assurance","pron":"","meaning":"নিশ্চয়তা, আশ্বাস","examOnly":true},{"id":141,"word":"Anniversary","pron":"","meaning":"বার্ষিকী","examOnly":true},{"id":142,"word":"Assignment","pron":"","meaning":"নির্ধারিত কাজ, বরাদ্দ","examOnly":true},{"id":143,"word":"Agreeable","pron":"","meaning":"সম্মত, মনোরম, উপযোগী","examOnly":true}]</script>
+
+    <script>
+        // =========================================================================
+        // 1. CONSTANTS, STORAGE & INITIAL STATE
+        // =========================================================================
+        const SUBJECTS = ['বাংলা', 'English', 'গণিত', 'সাধারণ জ্ঞান', 'বিজ্ঞান', 'ICT'];
+        const OPT_BN = ['ক', 'খ', 'গ', 'ঘ', 'ঙ'];
+        const TABS = {
+            home: ['📊', 'ড্যাশবোর্ড'],
+            prep: ['📖', 'টপিক ও নোট'],
+            list: ['🗂️', 'প্রশ্ন ব্যাংক'],
+            form: ['➕', 'নতুন প্রশ্ন'],
+            ai: ['🤖', 'AI ইমপোর্ট'],
+            files: ['📤', 'ফাইল ও প্রকাশ']
+        };
+
+        const loadLS = (k, fallback) => {
+            try {
+                const raw = localStorage.getItem(k);
+                return raw !== null ? JSON.parse(raw) : fallback;
+            } catch {
+                return fallback;
+            }
+        };
+        const saveLS = (k, v) => {
+            try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; }
+        };
+
+        const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const qKey = q => `${q.s}|${q.q}|${(q.o || []).join('|')}`;
+
+        // Load Questions, Topic Notes & Spelling Words from localStorage (fallback to embedded JSON)
+        let Q = loadLS('cp_admin_q_v3', null);
+        if (!Array.isArray(Q)) Q = JSON.parse(document.getElementById('data').textContent || '[]');
+
+        let NOTES = loadLS('cp_admin_notes_v3', null);
+        if (!NOTES || typeof NOTES !== 'object' || Array.isArray(NOTES)) {
+            NOTES = JSON.parse(document.getElementById('notesData').textContent || '{}');
+        }
+
+        let WORDS = loadLS('cp_admin_words_v3', null);
+        if (!Array.isArray(WORDS)) WORDS = JSON.parse(document.getElementById('wordsData').textContent || '[]');
+
+        // Theme & Google Drive Config
+        let theme = loadLS('cp_admin_theme_v3', window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        let gdrive = loadLS('cp_admin_gdrive_v3', {
+            clientId: '',
+            fileName: 'chakri-prostuti-questions.json',
+            fileId: '',
+            autoSync: false,
+            lastSync: ''
+        });
+        let gdToken = '';
+        let gdTokenExpiry = 0;
+        let gdBusy = false;
+
+        // UI View State
+        let view = 'home';
+        let find = '';
+        let sub = '';
+        let editIdx = -1;
+        let optCount = 4;
+
+        // Topic & Notes / Words Editor State
+        let prepTab = 'notes'; // 'notes' | 'words'
+        let prepSub = 'English';
+        let prepTopic = 'Vocabulary';
+        let editNoteIdx = -1;
+        let wordSearch = '';
+        let editWordIdx = -1;
+        let prefillSub = '';
+        let prefillTopic = '';
+
+        // AI Import Helper State
+        let aiMode = 'all'; // 'all' | 'mcq' | 'notes' | 'words'
+        let aiSub = 'English';
+        let aiTopic = '';
+
+        // =========================================================================
+        // 2. THEME, TOAST, MODAL, CLIPBOARD & DATA HELPERS
+        // =========================================================================
+        function applyTheme() {
+            const dark = theme === 'dark';
+            document.documentElement.classList.toggle('dark', dark);
+            const tText = document.getElementById('themeText');
+            const tIcoM = document.getElementById('themeIconM');
+            if (tText) tText.textContent = dark ? '☀️ লাইট মোড' : '🌙 ডার্ক মোড';
+            if (tIcoM) tIcoM.textContent = dark ? '☀️' : '🌙';
+        }
+
+        function toggleTheme() {
+            theme = theme === 'dark' ? 'light' : 'dark';
+            saveLS('cp_admin_theme_v3', theme);
+            applyTheme();
+        }
+
+        function toast(msg) {
+            const t = document.getElementById('toast');
+            if (!t) return;
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(window._tTimer);
+            window._tTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+        }
+
+        let _confirmCb = null;
+        function confirmAction(title, msg, cb) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = msg;
+            _confirmCb = cb;
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+        document.getElementById('confirmCancel').onclick = () => {
+            document.getElementById('confirmModal').classList.add('hidden');
+            _confirmCb = null;
+        };
+        document.getElementById('confirmOk').onclick = () => {
+            document.getElementById('confirmModal').classList.add('hidden');
+            const fn = _confirmCb;
+            _confirmCb = null;
+            if (fn) fn();
+        };
+
+        function copyText(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            try {
+                document.execCommand('copy');
+                toast('প্রম্পট কপি হয়েছে! এখন যেকোনো AI-এ ছবি ও এই লেখা দিন।');
+            } catch {
+                toast('কপি করা যায়নি, বক্স থেকে সিলেক্ট করে কপি করুন।');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function getAllSubjects() {
+            const noteSubs = Object.keys(NOTES).map(k => k.split('|')[0]).filter(Boolean);
+            return [...new Set([...SUBJECTS, ...Q.map(q => q.s), ...noteSubs])];
+        }
+
+        function getAllTopics(subjectFilter = '') {
+            const qTopics = Q.filter(q => !subjectFilter || q.s === subjectFilter).map(q => q.t);
+            const nTopics = Object.keys(NOTES)
+                .filter(k => !subjectFilter || k.startsWith(subjectFilter + '|'))
+                .map(k => k.split('|').slice(1).join('|'))
+                .filter(Boolean);
+            return [...new Set([...qTopics, ...nTopics])];
+        }
+
+        function getFullBackupPayload() {
+            return { version: 3, exportedAt: new Date().toISOString(), questions: Q, notes: NOTES, words: WORDS };
+        }
+
+        function applyBackupPayload(d) {
+            if (Array.isArray(d)) {
+                Q = d;
+            } else if (d && typeof d === 'object') {
+                if (Array.isArray(d.questions)) Q = d.questions;
+                if (d.notes && typeof d.notes === 'object' && !Array.isArray(d.notes)) NOTES = d.notes;
+                if (Array.isArray(d.words)) WORDS = d.words;
+            }
+        }
+
+        function persist(msg) {
+            const okQ = saveLS('cp_admin_q_v3', Q);
+            const okN = saveLS('cp_admin_notes_v3', NOTES);
+            const okW = saveLS('cp_admin_words_v3', WORDS);
+            if (!(okQ && okN && okW)) {
+                toast('ব্রাউজার স্টোরেজ পূর্ণ! এখনই ব্যাকআপ ডাউনলোড করুন।');
+            } else if (msg) {
+                toast(msg);
+            }
+            renderNav();
+            if (gdrive.autoSync && isDriveConnected() && !gdBusy) {
+                saveToDrive(true);
+            }
+        }
+
+        // =========================================================================
+        // 3. GOOGLE DRIVE OAUTH 2.0 CLOUD SYNC
+        // =========================================================================
+        function isDriveConnected() {
+            return Boolean(gdToken && Date.now() < gdTokenExpiry);
+        }
+
+        function updateSideDriveUI() {
+            const dot = document.getElementById('sideDriveDot');
+            const st = document.getElementById('sideDriveState');
+            if (!dot || !st) return;
+            if (gdBusy) {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+                st.textContent = 'সিঙ্ক হচ্ছে...';
+            } else if (isDriveConnected()) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                st.textContent = 'অনলাইন';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-zinc-400';
+                st.textContent = 'অফলাইন';
+            }
+        }
+
+        function saveDriveConfig() {
+            const cid = document.getElementById('gdClientId')?.value.trim() || '';
+            const fn = document.getElementById('gdFileName')?.value.trim() || 'chakri-prostuti-questions.json';
+            gdrive.clientId = cid;
+            gdrive.fileName = fn.endsWith('.json') ? fn : fn + '.json';
+            saveLS('cp_admin_gdrive_v3', gdrive);
+            toast('Google Drive সেটিংস সেভ হয়েছে।');
+        }
+
+        function toggleAutoSync(checked) {
+            gdrive.autoSync = Boolean(checked);
+            saveLS('cp_admin_gdrive_v3', gdrive);
+            toast(gdrive.autoSync ? 'অটো-সিঙ্ক চালু হয়েছে।' : 'অটো-সিঙ্ক বন্ধ করা হয়েছে।');
+        }
+
+        function connectDrive() {
+            saveDriveConfig();
+            if (location.protocol === 'file:') {
+                return toast('file:// থেকে Google Drive কানেক্ট হবে না। Localhost বা HTTPS লিংকে খুলুন।');
+            }
+            if (!gdrive.clientId) {
+                return toast('আগে আপনার Google OAuth Client ID বসিয়ে সেভ করুন।');
+            }
+            if (!window.google?.accounts?.oauth2) {
+                return toast('Google স্ক্রিপ্ট এখনো লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');
+            }
+            try {
+                const client = google.accounts.oauth2.initTokenClient({
+                    client_id: gdrive.clientId,
+                    scope: 'https://www.googleapis.com/auth/drive.file',
+                    callback: resp => {
+                        if (resp.error) {
+                            toast('লগইন ব্যর্থ হয়েছে: ' + resp.error);
+                            return;
+                        }
+                        gdToken = resp.access_token;
+                        gdTokenExpiry = Date.now() + (Number(resp.expires_in || 3500) - 60) * 1000;
+                        toast('Google Drive সফলভাবে কানেক্ট হয়েছে!');
+                        updateSideDriveUI();
+                        if (view === 'files') renderFiles();
+                    }
+                });
+                client.requestAccessToken({ prompt: 'consent' });
+            } catch {
+                toast('OAuth Client ID সঠিক নয় অথবা ব্রাউজার পপআপ ব্লক করেছে।');
+            }
+        }
+
+        function disconnectDrive() {
+            if (gdToken && window.google?.accounts?.oauth2) {
+                try { google.accounts.oauth2.revoke(gdToken); } catch {}
+            }
+            gdToken = '';
+            gdTokenExpiry = 0;
+            updateSideDriveUI();
+            toast('Google Drive ডিসকানেক্ট করা হয়েছে।');
+            if (view === 'files') renderFiles();
+        }
+
+        async function findDriveFileId() {
+            const safeName = gdrive.fileName.replace(/'/g, "\\'");
+            const q = encodeURIComponent(`name='${safeName}' and trashed=false`);
+            const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`, {
+                headers: { Authorization: `Bearer ${gdToken}` }
+            });
+            if (!res.ok) throw new Error('Drive search failed');
+            const data = await res.json();
+            return data.files?.[0]?.id || '';
+        }
+
+        async function saveToDrive(silent = false) {
+            if (!isDriveConnected()) {
+                if (!silent) toast('আগে Google Drive কানেক্ট করুন।');
+                return;
+            }
+            gdBusy = true;
+            updateSideDriveUI();
+            if (view === 'files') renderFiles();
+            try {
+                let fileId = gdrive.fileId || await findDriveFileId();
+                const content = JSON.stringify(getFullBackupPayload(), null, 2);
+                const metadata = { name: gdrive.fileName, mimeType: 'application/json' };
+                const boundary = 'cp_sync_boundary_' + Date.now();
+                const body =
+                    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+                    `--${boundary}\r\nContent-Type: application/json\r\n\r\n${content}\r\n` +
+                    `--${boundary}--`;
+
+                const url = fileId
+                    ? `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=multipart`
+                    : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`;
+                const method = fileId ? 'PATCH' : 'POST';
+
+                const res = await fetch(url, {
+                    method,
+                    headers: {
+                        Authorization: `Bearer ${gdToken}`,
+                        'Content-Type': `multipart/related; boundary=${boundary}`
+                    },
+                    body
+                });
+                if (!res.ok) {
+                    if (fileId && res.status === 404) {
+                        gdrive.fileId = '';
+                        saveLS('cp_admin_gdrive_v3', gdrive);
+                        return saveToDrive(silent);
+                    }
+                    throw new Error('Upload failed');
+                }
+                const savedFile = await res.json();
+                gdrive.fileId = savedFile.id || fileId;
+                gdrive.lastSync = new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+                saveLS('cp_admin_gdrive_v3', gdrive);
+                if (!silent) toast('সব প্রশ্ন, নোট ও শব্দ Google Drive-এ সেভ হয়েছে!');
+            } catch {
+                if (!silent) toast('Google Drive-এ সেভ করতে সমস্যা হয়েছে। আবার কানেক্ট করে চেষ্টা করুন।');
+            } finally {
+                gdBusy = false;
+                updateSideDriveUI();
+                if (view === 'files') renderFiles();
+            }
+        }
+
+        async function loadFromDrive() {
+            if (!isDriveConnected()) return toast('আগে Google Drive কানেক্ট করুন।');
+            gdBusy = true;
+            updateSideDriveUI();
+            if (view === 'files') renderFiles();
+            try {
+                const fileId = gdrive.fileId || await findDriveFileId();
+                if (!fileId) {
+                    toast('ড্রাইভে এই নামের কোনো ব্যাকআপ ফাইল পাওয়া যায়নি।');
+                    return;
+                }
+                const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+                    headers: { Authorization: `Bearer ${gdToken}` }
+                });
+                if (!res.ok) throw new Error('Download failed');
+                const d = await res.json();
+                const isOldArr = Array.isArray(d) && d.every(q => q.s && q.t && q.q && Array.isArray(q.o));
+                const isNewObj = d && typeof d === 'object' && Array.isArray(d.questions);
+                if (!isOldArr && !isNewObj) throw new Error('Invalid JSON');
+
+                gdrive.fileId = fileId;
+                const msg = isNewObj
+                    ? `${d.questions.length}টি প্রশ্ন, ${Object.keys(d.notes || {}).length}টি টপিক নোট ও ${(d.words || []).length}টি শব্দ`
+                    : `${d.length}টি প্রশ্ন`;
+                confirmAction('ড্রাইভ থেকে রিস্টোর করবেন?', `বর্তমান ডেটা বদলে ড্রাইভের ${msg} লোড হবে।`, () => {
+                    applyBackupPayload(d);
+                    gdrive.lastSync = new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+                    saveLS('cp_admin_gdrive_v3', gdrive);
+                    saveLS('cp_admin_q_v3', Q);
+                    saveLS('cp_admin_notes_v3', NOTES);
+                    saveLS('cp_admin_words_v3', WORDS);
+                    toast(`ড্রাইভ থেকে ${msg} রিস্টোর হয়েছে!`);
+                    render();
+                });
+            } catch {
+                toast('ড্রাইভ থেকে ডেটা আনতে সমস্যা হয়েছে।');
+            } finally {
+                gdBusy = false;
+                updateSideDriveUI();
+                if (view === 'files') renderFiles();
+            }
+        }
+
+        // =========================================================================
+        // 4. NAVIGATION & ROUTER
+        // =========================================================================
+        function go(v) {
+            view = v;
+            if (v !== 'form') { editIdx = -1; optCount = 4; }
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderNav() {
+            document.getElementById('sideCount').textContent = Q.length;
+            updateSideDriveUI();
+
+            document.getElementById('desktopNav').innerHTML = Object.entries(TABS).map(([k, [i, t]]) => `
+                <button type="button" onclick="go('${k}')"
+                    class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-bold transition-colors ${k === view ? 'bg-emerald-600 text-white shadow-sm' : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'}">
+                    <span>${i}</span><span class="truncate">${t}</span>
+                </button>`).join('');
+
+            document.getElementById('mobileNav').innerHTML = Object.entries(TABS).map(([k, [i, t]]) => `
+                <button type="button" onclick="go('${k}')"
+                    class="flex-1 flex flex-col items-center py-1 rounded-xl text-[10px] font-bold transition-colors ${k === view ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-50/80 dark:bg-emerald-950/50' : 'text-zinc-500 dark:text-zinc-400'}">
+                    <span class="text-base leading-none mb-0.5">${i}</span><span class="truncate max-w-full">${t}</span>
+                </button>`).join('');
+        }
+
+        function render() {
+            renderNav();
+            if (view === 'home') renderHome();
+            else if (view === 'prep') renderPrep();
+            else if (view === 'list') renderList();
+            else if (view === 'form') renderForm();
+            else if (view === 'ai') renderAiImport();
+            else renderFiles();
+        }
+
+        // =========================================================================
+        // 5A. DASHBOARD VIEW
+        // =========================================================================
+        function renderHome() {
+            const subs = getAllSubjects();
+            const maxN = Math.max(1, ...subs.map(s => Q.filter(q => q.s === s).length));
+            const topicsCount = getAllTopics().length;
+            const totalNotes = Object.values(NOTES).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+
+            document.getElementById('app').innerHTML = `
+                <div class="space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h1 class="text-2xl font-bold">ড্যাশবোর্ড</h1>
+                            <p class="text-sm text-zinc-500">প্রশ্ন, টপিক নোট ও স্পেলিং শব্দভাণ্ডারের সারসংক্ষেপ।</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="go('ai')" class="px-4 py-2 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold">🤖 AI ইমপোর্ট</button>
+                            <button type="button" onclick="editIdx=-1; prefillSub=''; prefillTopic=''; go('form')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">➕ নতুন প্রশ্ন</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                        <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-4">
+                            <div class="text-xs text-zinc-500">মোট প্রশ্ন</div>
+                            <div class="text-3xl font-bold mt-1">${Q.length}</div>
+                        </div>
+                        <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-4">
+                            <div class="text-xs text-emerald-600 dark:text-emerald-400">মোট টপিক</div>
+                            <div class="text-3xl font-bold mt-1">${topicsCount}</div>
+                        </div>
+                        <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-4">
+                            <div class="text-xs text-sky-600 dark:text-sky-400">প্রস্তুতি নোট</div>
+                            <div class="text-3xl font-bold mt-1">${totalNotes}</div>
+                        </div>
+                        <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-4">
+                            <div class="text-xs text-amber-600 dark:text-amber-400">স্পেলিং শব্দ</div>
+                            <div class="text-3xl font-bold mt-1">${WORDS.length}</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-5 space-y-4">
+                        <h2 class="text-base font-bold">কোন বিষয়ে কত প্রশ্ন</h2>
+                        <div class="space-y-3">
+                            ${subs.map(s => {
+                                const n = Q.filter(q => q.s === s).length;
+                                const pct = Math.round((n / maxN) * 100);
+                                return `
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-xs sm:text-sm font-semibold">
+                                        <span>${esc(s)}</span><span class="text-zinc-500">${n}টি</span>
+                                    </div>
+                                    <div class="w-full h-2 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                                        <div class="h-full bg-emerald-600 rounded-full" style="width:${pct}%"></div>
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 5B. TOPIC & NOTES + SPELLING WORDS EDITOR
+        // =========================================================================
+        function renderPrep() {
+            const subs = getAllSubjects();
+            if (!subs.includes(prepSub)) prepSub = subs[0] || 'English';
+            const topics = getAllTopics(prepSub);
+            if (!prepTopic && topics.length) prepTopic = topics[0];
+
+            document.getElementById('app').innerHTML = `
+                <div class="space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h1 class="text-2xl font-bold">📖 টপিক, বিস্তারিত নোট ও শব্দভাণ্ডার</h1>
+                            <p class="text-sm text-zinc-500">নতুন টপিক তৈরি করুন, বিস্তারিত নোট লিখুন এবং স্পেলিং শব্দভাণ্ডার এডিট করুন।</p>
+                        </div>
+                        <div class="inline-flex p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 self-start">
+                            <button type="button" onclick="prepTab='notes'; renderPrep()"
+                                class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${prepTab === 'notes' ? 'bg-emerald-600 text-white shadow-sm' : 'text-zinc-600 dark:text-zinc-400'}">
+                                📖 টপিক ও নোট
+                            </button>
+                            <button type="button" onclick="prepTab='words'; renderPrep()"
+                                class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${prepTab === 'words' ? 'bg-emerald-600 text-white shadow-sm' : 'text-zinc-600 dark:text-zinc-400'}">
+                                🔤 স্পেলিং শব্দ (${WORDS.length})
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="prepBody"></div>
+                </div>
+            `;
+
+            if (prepTab === 'notes') renderPrepNotes(subs, topics);
+            else renderPrepWords();
+        }
+
+        function renderPrepNotes(subs, topics) {
+            const key = `${prepSub}|${prepTopic}`;
+            const list = Array.isArray(NOTES[key]) ? NOTES[key] : [];
+            const editing = editNoteIdx >= 0 ? list[editNoteIdx] : { title: '', desc: '' };
+
+            document.getElementById('prepBody').innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                    <!-- Left: Topic Selector & New Topic Creator -->
+                    <div class="space-y-4">
+                        <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-4 space-y-3">
+                            <div class="font-bold text-sm">১. বিষয় ও টপিক বাছাই করুন</div>
+                            <label class="block space-y-1">
+                                <span class="text-xs font-bold text-zinc-500">বিষয়</span>
+                                <select id="prepSubSel" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm font-semibold">
+                                    ${subs.map(s => `<option value="${esc(s)}" ${s === prepSub ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+                                </select>
+                            </label>
+                            <div class="space-y-1.5">
+                                <span class="text-xs font-bold text-zinc-500">টপিকসমূহ (${topics.length})</span>
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${topics.length ? topics.map(t => `
+                                        <button type="button" onclick="prepTopic='${esc(t).replace(/'/g, "\\'")}'; editNoteIdx=-1; renderPrep()"
+                                            class="px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${t === prepTopic ? 'bg-emerald-600 text-white' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'}">
+                                            ${esc(t)}
+                                        </button>
+                                    `).join('') : `<span class="text-xs text-zinc-400">কোনো টপিক নেই</span>`}
+                                </div>
+                            </div>
+                        </div>
+
+                        <form id="newTopicForm" class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-4 space-y-3">
+                            <div class="font-bold text-sm">➕ নতুন বিষয় বা টপিক তৈরি করুন</div>
+                            <input name="ns" list="subDatalist" value="${esc(prepSub)}" required placeholder="বিষয়ের নাম (যেমন: English)"
+                                class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm">
+                            <datalist id="subDatalist">${subs.map(s => `<option value="${esc(s)}">`).join('')}</datalist>
+                            <input name="nt" required placeholder="নতুন টপিকের নাম (যেমন: Preposition)"
+                                class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm">
+                            <button type="submit" class="w-full py-2 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold">টপিক তৈরি করুন</button>
+                        </form>
+                    </div>
+
+                    <!-- Right: Notes Editor for Selected Topic -->
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-5 space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-100 dark:border-zinc-800">
+                                <div>
+                                    <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400">${esc(prepSub)}</div>
+                                    <h2 class="text-lg font-bold">${esc(prepTopic || 'টপিক নির্বাচন করুন')} — প্রস্তুতি নোট (${list.length})</h2>
+                                </div>
+                                ${prepTopic ? `
+                                    <button type="button" onclick="prefillSub='${esc(prepSub).replace(/'/g, "\\'")}'; prefillTopic='${esc(prepTopic).replace(/'/g, "\\'")}'; editIdx=-1; go('form')"
+                                        class="px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+                                        ➕ এই টপিকে MCQ যোগ করুন
+                                    </button>` : ''}
+                            </div>
+
+                            ${prepTopic ? `
+                                <form id="noteForm" class="space-y-3 bg-zinc-50 dark:bg-zinc-950/60 p-4 rounded-xl border border-zinc-200/70 dark:border-zinc-800">
+                                    <div class="text-xs font-bold text-zinc-600 dark:text-zinc-300">${editNoteIdx < 0 ? 'নতুন নোট যোগ করুন' : 'নোট এডিট করুন'}</div>
+                                    <input name="title" required value="${esc(editing.title)}" placeholder="নোটের শিরোনাম (যেমন: গুরুত্বপূর্ণ সূত্র / নিয়ম ১)"
+                                        class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm font-semibold">
+                                    <textarea name="desc" required rows="3" placeholder="বিস্তারিত বিবরণ, উদাহরণ বা শর্টকাট লিখুন..."
+                                        class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm">${esc(editing.desc)}</textarea>
+                                    <div class="flex items-center gap-2">
+                                        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">💾 নোট সেভ করুন</button>
+                                        ${editNoteIdx >= 0 ? `<button type="button" onclick="editNoteIdx=-1; renderPrep()" class="px-3 py-2 rounded-xl bg-zinc-200 dark:bg-zinc-800 text-xs font-bold">বাতিল</button>` : ''}
+                                    </div>
+                                </form>
+
+                                <div class="space-y-2.5">
+                                    ${list.length ? list.map((n, i) => `
+                                        <div class="p-4 rounded-xl border border-zinc-200/80 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                            <div class="space-y-1">
+                                                <div class="font-bold text-sm">${esc(n.title)}</div>
+                                                <p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">${esc(n.desc)}</p>
+                                            </div>
+                                            <div class="flex gap-1.5 shrink-0">
+                                                <button type="button" onclick="editNoteIdx=${i}; renderPrep()" class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold">এডিট</button>
+                                                <button type="button" onclick="deleteNote('${esc(key).replace(/'/g, "\\'")}', ${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-bold">মুছুন</button>
+                                            </div>
+                                        </div>
+                                    `).join('') : `<p class="text-xs text-zinc-500 text-center py-6">এই টপিকে এখনো কোনো নোট যোগ করা হয়নি।</p>`}
+                                </div>
+                            ` : `<p class="text-sm text-zinc-500 py-8 text-center">বাম পাশ থেকে একটি টপিক নির্বাচন বা তৈরি করুন।</p>`}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('prepSubSel').onchange = e => {
+                prepSub = e.target.value;
+                const ts = getAllTopics(prepSub);
+                prepTopic = ts[0] || '';
+                editNoteIdx = -1;
+                renderPrep();
+            };
+
+            document.getElementById('newTopicForm').onsubmit = e => {
+                e.preventDefault();
+                const f = new FormData(e.target);
+                const ns = f.get('ns').trim();
+                const nt = f.get('nt').trim();
+                if (!ns || !nt) return;
+                const k = `${ns}|${nt}`;
+                if (!NOTES[k]) NOTES[k] = [];
+                prepSub = ns;
+                prepTopic = nt;
+                editNoteIdx = -1;
+                persist(`"${ns} → ${nt}" টপিক তৈরি হয়েছে।`);
+                renderPrep();
+            };
+
+            const nf = document.getElementById('noteForm');
+            if (nf) {
+                nf.onsubmit = e => {
+                    e.preventDefault();
+                    const f = new FormData(e.target);
+                    const item = { title: f.get('title').trim(), desc: f.get('desc').trim() };
+                    if (!item.title || !item.desc) return;
+                    if (!NOTES[key]) NOTES[key] = [];
+                    if (editNoteIdx < 0) { NOTES[key].push(item); persist('নতুন নোট যোগ হয়েছে।'); }
+                    else { NOTES[key][editNoteIdx] = item; persist('নোট আপডেট হয়েছে।'); }
+                    editNoteIdx = -1;
+                    renderPrep();
+                };
+            }
+        }
+
+        function deleteNote(key, idx) {
+            confirmAction('নোটটি মুছবেন?', 'এই নোটটি স্থায়ীভাবে মুছে যাবে।', () => {
+                if (Array.isArray(NOTES[key])) {
+                    NOTES[key].splice(idx, 1);
+                    persist('নোট মুছে ফেলা হয়েছে।');
+                    renderPrep();
+                }
+            });
+        }
+
+        function renderPrepWords() {
+            const w = editWordIdx >= 0 ? WORDS[editWordIdx] : { word: '', pron: '', meaning: '', variants: [] };
+            document.getElementById('prepBody').innerHTML = `
+                <div class="space-y-4">
+                    <form id="wordForm" class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-5 space-y-3">
+                        <div class="font-bold text-sm">${editWordIdx < 0 ? '➕ নতুন স্পেলিং শব্দ যোগ করুন' : '✏️ শব্দ এডিট করুন'}</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <input name="word" required value="${esc(w.word)}" placeholder="English Word *" class="px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm font-semibold">
+                            <input name="pron" value="${esc(w.pron || '')}" placeholder="বাংলা উচ্চারণ (ঐচ্ছিক)" class="px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm">
+                            <input name="meaning" required value="${esc(w.meaning)}" placeholder="বাংলা অর্থ *" class="px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm">
+                            <input name="variants" value="${esc((w.variants || []).join(', '))}" placeholder="বিকল্প বানান (কমা দিয়ে)" class="px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm">
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">💾 শব্দ সেভ করুন</button>
+                            ${editWordIdx >= 0 ? `<button type="button" onclick="editWordIdx=-1; renderPrep()" class="px-3 py-2 rounded-xl bg-zinc-200 dark:bg-zinc-800 text-xs font-bold">বাতিল</button>` : ''}
+                        </div>
+                    </form>
+
+                    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-4 space-y-3">
+                        <input id="wordSearchIn" type="text" value="${esc(wordSearch)}" placeholder="শব্দ বা বাংলা অর্থ খুঁজুন..."
+                            class="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm">
+                        <div id="wordRows" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('wordForm').onsubmit = e => {
+                e.preventDefault();
+                const f = new FormData(e.target);
+                const word = f.get('word').trim();
+                const meaning = f.get('meaning').trim();
+                const pron = f.get('pron').trim();
+                const variants = f.get('variants').split(',').map(v => v.trim()).filter(Boolean);
+                if (!word || !meaning) return;
+
+                if (editWordIdx < 0) {
+                    const maxId = WORDS.reduce((m, x) => Math.max(m, x.id || 0), 0);
+                    const obj = { id: maxId + 1, word, pron, meaning };
+                    if (variants.length) obj.variants = variants;
+                    WORDS.push(obj);
+                    persist('নতুন শব্দ যোগ হয়েছে।');
+                } else {
+                    const obj = { ...WORDS[editWordIdx], word, pron, meaning };
+                    if (variants.length) obj.variants = variants; else delete obj.variants;
+                    WORDS[editWordIdx] = obj;
+                    persist('শব্দ আপডেট হয়েছে।');
+                }
+                editWordIdx = -1;
+                renderPrep();
+            };
+
+            document.getElementById('wordSearchIn').oninput = e => {
+                wordSearch = e.target.value;
+                paintAdminWords();
+            };
+            paintAdminWords();
+        }
+
+        function paintAdminWords() {
+            const q = wordSearch.trim().toLowerCase();
+            const list = WORDS.map((w, i) => [w, i]).filter(([w]) =>
+                !q || `${w.word} ${w.meaning} ${w.pron || ''}`.toLowerCase().includes(q)
+            );
+            const box = document.getElementById('wordRows');
+            if (!box) return;
+            box.innerHTML = list.length ? list.map(([w, i]) => `
+                <div class="p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800 flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="font-bold text-sm truncate">${esc(w.word)}</div>
+                        <div class="text-xs text-zinc-500 truncate">${esc(w.meaning)}</div>
+                    </div>
+                    <div class="flex gap-1 shrink-0">
+                        <button type="button" onclick="editWordIdx=${i}; renderPrep(); window.scrollTo({top:0,behavior:'smooth'})" class="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">এডিট</button>
+                        <button type="button" onclick="deleteWord(${i})" class="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-[11px] font-bold">মুছুন</button>
+                    </div>
+                </div>
+            `).join('') : `<div class="col-span-full text-center text-xs text-zinc-500 py-6">কোনো শব্দ পাওয়া যায়নি।</div>`;
+        }
+
+        function deleteWord(idx) {
+            const w = WORDS[idx];
+            if (!w) return;
+            confirmAction('শব্দটি মুছবেন?', `"${w.word}" শব্দটি তালিকা থেকে মুছে যাবে।`, () => {
+                WORDS.splice(idx, 1);
+                persist('শব্দটি মুছে ফেলা হয়েছে।');
+                paintAdminWords();
+            });
+        }
+
+        // =========================================================================
+        // 5C. QUESTION BANK LIST VIEW
+        // =========================================================================
+        function renderList() {
+            const subs = getAllSubjects();
+            document.getElementById('app').innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h1 class="text-2xl font-bold">🗂️ প্রশ্ন ব্যাংক (${Q.length})</h1>
+                        <button type="button" onclick="editIdx=-1; prefillSub=''; prefillTopic=''; go('form')"
+                            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">➕ নতুন প্রশ্ন</button>
+                    </div>
+
+                    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-3.5 flex flex-col sm:flex-row gap-2.5">
+                        <input id="qFind" type="text" value="${esc(find)}" placeholder="প্রশ্ন, টপিক, অপশন বা পরীক্ষার নাম খুঁজুন..."
+                            class="flex-1 px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:border-emerald-500">
+                        <select id="qSub" class="px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm font-semibold">
+                            <option value="">সব বিষয়</option>
+                            ${subs.map(s => `<option value="${esc(s)}" ${s === sub ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+                        </select>
+                    </div>
+
+                    <div id="qRows" class="space-y-3"></div>
+                </div>
+            `;
+            document.getElementById('qFind').oninput = e => { find = e.target.value; paintListRows(); };
+            document.getElementById('qSub').onchange = e => { sub = e.target.value; paintListRows(); };
+            paintListRows();
+        }
+
+        function paintListRows() {
+            const term = find.trim().toLowerCase();
+            const rows = Q.map((q, i) => [q, i]).filter(([q]) => {
+                if (sub && q.s !== sub) return false;
+                if (term && !`${q.s} ${q.t} ${q.q} ${q.o.join(' ')} ${q.x || ''}`.toLowerCase().includes(term)) return false;
+                return true;
+            });
+            const box = document.getElementById('qRows');
+            if (!box) return;
+            box.innerHTML = `<div class="text-xs font-bold text-zinc-500">${rows.length}টি প্রশ্ন পাওয়া গেছে</div>` +
+                (rows.length ? rows.map(([q, i]) => `
+                    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-4 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span class="font-bold text-emerald-700 dark:text-emerald-400">${esc(q.s)} • ${esc(q.t)}</span>
+                            ${q.x ? `<span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 truncate max-w-xs">${esc(q.x)}</span>` : ''}
+                        </div>
+                        <div class="font-bold text-sm sm:text-base">${esc(q.q)}</div>
+                        <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400">✓ সঠিক উত্তর: ${esc(q.o[q.a] || '')}</div>
+                        <div class="flex gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+                            <button type="button" onclick="startEditQ(${i})" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold">✏️ এডিট</button>
+                            <button type="button" onclick="deleteQ(${i})" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-bold">🗑️ মুছুন</button>
+                        </div>
+                    </div>
+                `).join('') : `<div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-10 text-center text-sm text-zinc-500">কোনো প্রশ্ন পাওয়া যায়নি।</div>`);
+        }
+
+        function startEditQ(i) {
+            editIdx = i;
+            optCount = Math.max(4, Q[i]?.o?.length || 4);
+            view = 'form';
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function deleteQ(i) {
+            const q = Q[i];
+            if (!q) return;
+            confirmAction('প্রশ্নটি মুছে ফেলবেন?', `"${q.q}" প্রশ্নটি স্থায়ীভাবে মুছে যাবে।`, () => {
+                Q.splice(i, 1);
+                persist('প্রশ্নটি মুছে ফেলা হয়েছে।');
+                paintListRows();
+            });
+        }
+
+        // =========================================================================
+        // 5D. ADD / EDIT QUESTION FORM
+        // =========================================================================
+        function renderForm() {
+            const subs = getAllSubjects();
+            const q = editIdx >= 0 ? Q[editIdx] : {
+                s: prefillSub || 'English',
+                t: prefillTopic || '',
+                q: '',
+                o: ['', '', '', ''],
+                a: 0,
+                e: '',
+                x: ''
+            };
+            const n = Math.max(optCount, q.o.length, 4);
+
+            document.getElementById('app').innerHTML = `
+                <div class="max-w-2xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h1 class="text-2xl font-bold">${editIdx < 0 ? '➕ নতুন প্রশ্ন যোগ করুন' : '✏️ প্রশ্ন এডিট করুন'}</h1>
+                        ${editIdx >= 0 ? `<button type="button" onclick="editIdx=-1; go('list')" class="px-3 py-1.5 rounded-xl bg-zinc-200 dark:bg-zinc-800 text-xs font-bold">বাতিল</button>` : ''}
+                    </div>
+
+                    <form id="qForm" class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-5 sm:p-6 space-y-4 shadow-sm">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <label class="block space-y-1">
+                                <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400">বিষয় *</span>
+                                <input name="s" list="formSubList" required value="${esc(q.s)}"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm font-semibold">
+                                <datalist id="formSubList">${subs.map(s => `<option value="${esc(s)}">`).join('')}</datalist>
+                            </label>
+                            <label class="block space-y-1">
+                                <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400">টপিক *</span>
+                                <input name="t" list="formTopicList" required value="${esc(q.t)}" placeholder="যেমন: Spelling, সাহিত্য, শতকরা"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm">
+                                <datalist id="formTopicList">${getAllTopics('').map(t => `<option value="${esc(t)}">`).join('')}</datalist>
+                            </label>
+                        </div>
+
+                        <label class="block space-y-1">
+                            <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400">প্রশ্ন *</span>
+                            <textarea name="q" required rows="3" placeholder="প্রশ্নটি লিখুন..."
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm">${esc(q.q)}</textarea>
+                        </label>
+
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400">অপশনসমূহ *</span>
+                                <button type="button" onclick="optCount=${n === 4 ? 5 : 4}; renderForm()" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline">
+                                    ${n === 4 ? '+ ৫ম অপশন যোগ করুন' : '৪টি অপশনে ফিরুন'}
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                ${Array.from({ length: n }, (_, i) => `
+                                    <label class="block space-y-1">
+                                        <span class="text-[11px] font-bold text-zinc-500">অপশন ${OPT_BN[i]}</span>
+                                        <input name="o" required value="${esc(q.o[i] || '')}"
+                                            class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm">
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <label class="block space-y-1">
+                                <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400">সঠিক উত্তর *</span>
+                                <select name="a" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm font-bold">
+                                    ${Array.from({ length: n }, (_, i) => `<option value="${i}" ${i === q.a ? 'selected' : ''}>অপশন ${OPT_BN[i]}</option>`).join('')}
+                                </select>
+                            </label>
+                            <label class="block space-y-1">
+                                <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400">কোন পরীক্ষায় এসেছে</span>
+                                <input name="x" value="${esc(q.x || '')}" placeholder="যেমন: 44th BCS, DU 19-20"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm">
+                            </label>
+                        </div>
+
+                        <label class="block space-y-1">
+                            <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400">ব্যাখ্যা (ঐচ্ছিক)</span>
+                            <textarea name="e" rows="2" placeholder="সংক্ষিপ্ত ব্যাখ্যা..."
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm">${esc(q.e || '')}</textarea>
+                        </label>
+
+                        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">
+                            💾 প্রশ্ন সেভ করুন
+                        </button>
+                    </form>
+                </div>
+            `;
+
+            document.getElementById('qForm').onsubmit = e => {
+                e.preventDefault();
+                const f = new FormData(e.target);
+                const item = {
+                    s: f.get('s').trim(), t: f.get('t').trim(), q: f.get('q').trim(),
+                    o: f.getAll('o').map(v => v.trim()), a: +f.get('a'),
+                    e: f.get('e').trim(), x: f.get('x').trim()
+                };
+                if (!item.s || !item.t || !item.q || item.o.some(v => !v)) return toast('সব প্রয়োজনীয় ঘর পূরণ করুন।');
+                if (editIdx < 0) { Q.push(item); persist('নতুন প্রশ্ন যোগ হয়েছে।'); }
+                else { Q[editIdx] = item; persist('প্রশ্ন আপডেট হয়েছে।'); }
+                editIdx = -1;
+                optCount = 4;
+                go('list');
+            };
+        }
+
+        // =========================================================================
+        // 5E. AI PHOTO-TO-JSON PROMPT GENERATOR & DIRECT MERGE IMPORTER
+        // =========================================================================
+        function buildAiPrompt() {
+            const subHint = aiSub.trim() || 'বইয়ের বিষয় অনুযায়ী (যেমন: English / বাংলা / গণিত / সাধারণ জ্ঞান / বিজ্ঞান / ICT)';
+            const topicHint = aiTopic.trim() || 'পৃষ্ঠার অধ্যায় বা টপিকের নাম';
+
+            if (aiMode === 'mcq') {
+                return `এই বইয়ের পাতার ছবি থেকে সব MCQ প্রশ্ন বের করে নিচের একদম হুবহু JSON ফরম্যাটে দাও। কোনো বাড়তি কথা লিখবে না, শুধু বৈধ JSON দেবে।
+
+নিয়মাবলী:
+- "s": "${subHint}"
+- "t": "${topicHint}"
+- "q": প্রশ্নটি হুবহু লিখবে
+- "o": অপশনগুলোর অ্যারে ["অপশন ক", "অপশন খ", "অপশন গ", "অপশন ঘ"]
+- "a": সঠিক উত্তরের ইনডেক্স নম্বর (0 = প্রথম অপশন, 1 = দ্বিতীয়, 2 = তৃতীয়, 3 = চতুর্থ)
+- "e": সংক্ষিপ্ত বাংলা ব্যাখ্যা (বইয়ে থাকলে বা প্রয়োজনীয় হলে, না থাকলে "")
+- "x": কোন কোন পরীক্ষায় এসেছে তা কমা দিয়ে লিখবে (যেমন: "44th BCS, DU 18-19"), না থাকলে ""
+
+ফরম্যাট:
+{
+  "questions": [
+    {
+      "s": "${aiSub.trim() || 'English'}",
+      "t": "${aiTopic.trim() || 'Spelling'}",
+      "q": "Choose the correct spelling.",
+      "o": ["Option A", "Option B", "Option C", "Option D"],
+      "a": 0,
+      "e": "সংক্ষিপ্ত ব্যাখ্যা",
+      "x": "44th BCS, Sonali Bank-20"
+    }
+  ]
+}`;
+            }
+
+            if (aiMode === 'notes') {
+                return `এই বইয়ের পাতার ছবি থেকে গুরুত্বপূর্ণ নিয়ম, তথ্য, সূত্র ও বিস্তারিত নোট বের করে নিচের হুবহু JSON ফরম্যাটে দাও। কোনো বাড়তি কথা লিখবে না, শুধু বৈধ JSON দেবে।
+
+নিয়মাবলী:
+- Key হবে "বিষয়|টপিক" ফরম্যাটে (যেমন: "${aiSub.trim() || 'English'}|${aiTopic.trim() || 'Preposition'}")।
+- প্রতিটি নোটে "title" (শিরোনাম) এবং "desc" (বিস্তারিত বিবরণ/উদাহরণ/শর্টকাট) থাকবে।
+
+ফরম্যাট:
+{
+  "notes": {
+    "${aiSub.trim() || 'English'}|${aiTopic.trim() || 'Grammar'}": [
+      {
+        "title": "নিয়ম ১: শিরোনাম",
+        "desc": "বিস্তারিত ব্যাখ্যা ও উদাহরণ..."
+      }
+    ]
+  }
+}`;
+            }
+
+            if (aiMode === 'words') {
+                return `এই বইয়ের পাতার ছবি থেকে সব ইংরেজি শব্দ ও বাংলা অর্থ বের করে নিচের হুবহু JSON ফরম্যাটে দাও। কোনো বাড়তি কথা লিখবে না, শুধু বৈধ JSON দেবে।
+
+নিয়মাবলী:
+- "word": সঠিক ইংরেজি বানান
+- "pron": বাংলা উচ্চারণ (বইয়ে থাকলে, না থাকলে "")
+- "meaning": বাংলা অর্থ
+- "variants": বিকল্প বানান থাকলে অ্যারে আকারে (যেমন: ["Aluminium", "Aluminum"]), না থাকলে এই ফিল্ড বাদ দেবে
+
+ফরম্যাট:
+{
+  "words": [
+    {
+      "word": "Bureaucracy",
+      "pron": "বিউরোক্র্যাসি",
+      "meaning": "আমলাতন্ত্র"
+    }
+  ]
+}`;
+            }
+
+            return `এই বইয়ের পাতার ছবি ভালোভাবে পড়ে এর ভেতরে থাকা MCQ প্রশ্ন, গুরুত্বপূর্ণ নোট/নিয়ম এবং শব্দভাণ্ডার (যদি থাকে) আলাদা করে নিচের একদম হুবহু JSON ফরম্যাটে দাও। কোনো বাড়তি কথা লিখবে না, শুধু বৈধ JSON দেবে।
+
+নিয়মাবলী:
+1. বিষয় ("s"): "${subHint}" এবং টপিক ("t"): "${topicHint}" ব্যবহার করবে।
+2. "questions": প্রতিটি MCQ তে "s", "t", "q", "o" (অপশন অ্যারে), "a" (সঠিক উত্তরের ইনডেক্স: 0,1,2,3), "e" (সংক্ষিপ্ত ব্যাখ্যা), "x" (কোন পরীক্ষায় এসেছে, কমা দিয়ে) থাকবে। না থাকলে [] দেবে।
+3. "notes": key হবে "বিষয়|টপিক", আর মান হবে [{"title": "...", "desc": "..."}]। না থাকলে {} দেবে।
+4. "words": যদি ইংরেজি বানান/শব্দভাণ্ডারের টেবিল থাকে তবে [{"word": "...", "pron": "...", "meaning": "..."}] দেবে। না থাকলে [] দেবে।
+
+ফরম্যাট:
+{
+  "questions": [
+    {
+      "s": "${aiSub.trim() || 'English'}",
+      "t": "${aiTopic.trim() || 'Spelling'}",
+      "q": "প্রশ্নটি এখানে",
+      "o": ["অপশন ক", "অপশন খ", "অপশন গ", "অপশন ঘ"],
+      "a": 0,
+      "e": "ব্যাখ্যা",
+      "x": "44th BCS"
+    }
+  ],
+  "notes": {
+    "${aiSub.trim() || 'English'}|${aiTopic.trim() || 'Spelling'}": [
+      {
+        "title": "গুরুত্বপূর্ণ নিয়ম",
+        "desc": "বিস্তারিত বিবরণ..."
+      }
+    ]
+  },
+  "words": [
+    {
+      "word": "Accommodate",
+      "pron": "অ্যাকোমোডেট",
+      "meaning": "আবাসিত করা"
+    }
+  ]
+}`;
+        }
+
+        function renderAiImport() {
+            const subs = getAllSubjects();
+            const promptText = buildAiPrompt();
+
+            document.getElementById('app').innerHTML = `
+                <div class="max-w-3xl space-y-5">
+                    <div>
+                        <h1 class="text-2xl font-bold">🤖 বইয়ের ছবি থেকে AI দিয়ে অটো-ইমপোর্ট</h1>
+                        <p class="text-sm text-zinc-500 mt-0.5">নিজে টাইপ না করে বইয়ের পাতার ছবি যেকোনো AI (Gemini / ChatGPT / Claude)-এ দিন, আর AI-এর দেওয়া JSON এখানে পেস্ট করে ১ ক্লিকে যোগ করুন।</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-4 space-y-1">
+                            <span class="inline-flex w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 items-center justify-center text-xs font-bold">১</span>
+                            <div class="font-bold text-sm">প্রম্পট কপি করুন</div>
+                            <p class="text-xs text-zinc-500">নিচ থেকে বিষয় ও টপিক লিখে রেডিমেড প্রম্পটটি কপি করুন।</p>
+                        </div>
+                        <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-4 space-y-1">
+                            <span class="inline-flex w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 items-center justify-center text-xs font-bold">২</span>
+                            <div class="font-bold text-sm">AI-এ ছবি ও প্রম্পট দিন</div>
+                            <p class="text-xs text-zinc-500">বইয়ের পাতার ছবি তুলে Gemini বা ChatGPT-এ প্রম্পটসহ পাঠিয়ে দিন।</p>
+                        </div>
+                        <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-4 space-y-1">
+                            <span class="inline-flex w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 items-center justify-center text-xs font-bold">৩</span>
+                            <div class="font-bold text-sm">JSON পেস্ট করে যোগ করুন</div>
+                            <p class="text-xs text-zinc-500">AI যে JSON দেবে তা নিচের বক্সে পেস্ট করলেই অটোমেটিক সেভ হয়ে যাবে।</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 1: Prompt Builder -->
+                    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-5 space-y-4 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-base font-bold">ধাপ ১: AI-এর জন্য নির্দেশনা (Prompt) তৈরি ও কপি করুন</h2>
+                            <button type="button" id="copyPromptBtn"
+                                class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-colors">
+                                📋 প্রম্পট কপি করুন
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap gap-1.5">
+                            ${[
+                                ['all', '✨ সবকিছু (প্রশ্ন + নোট + শব্দ)'],
+                                ['mcq', '📝 শুধু MCQ প্রশ্ন'],
+                                ['notes', '📖 শুধু টপিক নোট'],
+                                ['words', '🔤 শুধু স্পেলিং শব্দ']
+                            ].map(([k, lbl]) => `
+                                <button type="button" onclick="aiMode='${k}'; renderAiImport()"
+                                    class="px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${aiMode === k ? 'bg-emerald-600 text-white' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'}">${lbl}</button>
+                            `).join('')}
+                        </div>
+
+                        ${aiMode !== 'words' ? `
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <label class="block space-y-1">
+                                    <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400">বিষয় (ঐচ্ছিক)</span>
+                                    <input id="aiSubIn" list="aiSubList" value="${esc(aiSub)}" placeholder="যেমন: English, বাংলা, গণিত"
+                                        class="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm font-semibold">
+                                    <datalist id="aiSubList">${subs.map(s => `<option value="${esc(s)}">`).join('')}</datalist>
+                                </label>
+                                <label class="block space-y-1">
+                                    <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400">টপিক (ঐচ্ছিক)</span>
+                                    <input id="aiTopicIn" list="aiTopicList" value="${esc(aiTopic)}" placeholder="যেমন: Preposition, ব্যাকরণ, শতকরা"
+                                        class="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm">
+                                    <datalist id="aiTopicList">${getAllTopics('').map(t => `<option value="${esc(t)}">`).join('')}</datalist>
+                                </label>
+                            </div>
+                        ` : ''}
+
+                        <div class="space-y-1.5">
+                            <div class="text-xs font-semibold text-zinc-500">নিচের লেখাটি কপি করে বইয়ের ছবিসহ AI-কে পাঠান:</div>
+                            <textarea id="aiPromptBox" readonly rows="10"
+                                class="w-full p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs font-mono leading-relaxed text-zinc-700 dark:text-zinc-300 focus:outline-none">${esc(promptText)}</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Direct JSON Paste & Merge -->
+                    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/50 p-5 space-y-3.5 shadow-sm">
+                        <div>
+                            <h2 class="text-base font-bold">ধাপ ২: AI-এর দেওয়া JSON এখানে পেস্ট করুন</h2>
+                            <p class="text-xs text-zinc-500 mt-0.5">আগের কোনো ডেটা মুছবে না—নতুন প্রশ্ন, নোট ও শব্দগুলো আগের ডেটার সাথে নিরাপদে যুক্ত (Merge) হবে এবং ডুপ্লিকেটগুলো স্বয়ংক্রিয়ভাবে বাদ পড়বে।</p>
+                        </div>
+
+                        <textarea id="aiJsonInput" rows="8" placeholder='AI-এর দেওয়া JSON এখানে পেস্ট করুন... (যেমন: {"questions": [...], "notes": {...}, "words": [...]})'
+                            class="w-full p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs font-mono focus:outline-none focus:border-emerald-500"></textarea>
+
+                        <div id="aiImportMsg" class="hidden p-3 rounded-xl text-xs font-bold"></div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <button type="button" onclick="document.getElementById('aiJsonInput').value=''; document.getElementById('aiImportMsg').classList.add('hidden')"
+                                class="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 text-xs font-bold text-zinc-600 dark:text-zinc-300">
+                                পরিষ্কার করুন
+                            </button>
+                            <button type="button" onclick="importAiJson()"
+                                class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-colors">
+                                ✨ যাচাই ও যোগ করুন (Merge)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('copyPromptBtn').onclick = () => copyText(document.getElementById('aiPromptBox').value);
+            const subIn = document.getElementById('aiSubIn');
+            const topicIn = document.getElementById('aiTopicIn');
+            if (subIn) subIn.oninput = e => { aiSub = e.target.value; document.getElementById('aiPromptBox').value = buildAiPrompt(); };
+            if (topicIn) topicIn.oninput = e => { aiTopic = e.target.value; document.getElementById('aiPromptBox').value = buildAiPrompt(); };
+        }
+
+        function importAiJson() {
+            const rawInput = document.getElementById('aiJsonInput').value.trim();
+            const msgBox = document.getElementById('aiImportMsg');
+            const showErr = m => {
+                msgBox.className = 'p-3 rounded-xl text-xs font-bold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800';
+                msgBox.textContent = '⚠️ ' + m;
+            };
+
+            if (!rawInput) return showErr('আগে AI-এর দেওয়া JSON কোড পেস্ট করুন।');
+
+            let cleaned = rawInput.replace(/^\s*\x60{3}(?:json)?\s*/i, '').replace(/\s*\x60{3}\s*$/i, '').trim();
+
+            let data;
+            try {
+                data = JSON.parse(cleaned);
+            } catch {
+                return showErr('JSON ফরম্যাটটি সঠিক নয়। অনুগ্রহ করে AI-এর দেওয়া পুরো { ... } বা [ ... ] অংশটুকু কপি করে পেস্ট করুন।');
+            }
+
+            let addedQ = 0, skippedQ = 0, addedN = 0, addedW = 0;
+
+            // 1. Merge Questions
+            const qList = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : []);
+            const seenQ = new Set(Q.map(qKey));
+            qList.forEach(item => {
+                if (!item || typeof item !== 'object') return;
+                const s = String(item.s || aiSub || '').trim();
+                const t = String(item.t || aiTopic || '').trim();
+                const q = String(item.q || '').trim();
+                const o = Array.isArray(item.o) ? item.o.map(v => String(v ?? '').trim()).filter(Boolean) : [];
+                const a = Number(item.a);
+                const e = String(item.e || '').trim();
+                const x = String(item.x || '').trim();
+                if (s && t && q && o.length >= 2 && Number.isInteger(a) && a >= 0 && a < o.length) {
+                    const obj = { s, t, q, o, a, e, x };
+                    const k = qKey(obj);
+                    if (!seenQ.has(k)) {
+                        seenQ.add(k);
+                        Q.push(obj);
+                        addedQ++;
+                    } else {
+                        skippedQ++;
+                    }
+                }
+            });
+
+            // 2. Merge Topic Notes
+            if (data && !Array.isArray(data) && data.notes && typeof data.notes === 'object') {
+                Object.entries(data.notes).forEach(([k, arr]) => {
+                    if (!k.includes('|') || !Array.isArray(arr)) return;
+                    if (!NOTES[k]) NOTES[k] = [];
+                    arr.forEach(n => {
+                        if (!n || typeof n !== 'object') return;
+                        const title = String(n.title || '').trim();
+                        const desc = String(n.desc || '').trim();
+                        if (title || desc) {
+                            const exists = NOTES[k].some(old => old.title === title && old.desc === desc);
+                            if (!exists) {
+                                NOTES[k].push({ title: title || 'নোট', desc });
+                                addedN++;
+                            }
+                        }
+                    });
+                });
+            }
+
+            // 3. Merge Spelling Words
+            if (data && !Array.isArray(data) && Array.isArray(data.words)) {
+                const seenW = new Set(WORDS.map(w => String(w.word || '').toLowerCase().trim()));
+                let maxId = WORDS.reduce((m, x) => Math.max(m, x.id || 0), 0);
+                data.words.forEach(w => {
+                    if (!w || typeof w !== 'object') return;
+                    const word = String(w.word || '').trim();
+                    const meaning = String(w.meaning || '').trim();
+                    const pron = String(w.pron || '').trim();
+                    const variants = Array.isArray(w.variants) ? w.variants.map(v => String(v).trim()).filter(Boolean) : [];
+                    if (word && meaning && !seenW.has(word.toLowerCase())) {
+                        seenW.add(word.toLowerCase());
+                        const obj = { id: ++maxId, word, pron, meaning };
+                        if (variants.length) obj.variants = variants;
+                        WORDS.push(obj);
+                        addedW++;
+                    }
+                });
+            }
+
+            if (addedQ === 0 && addedN === 0 && addedW === 0) {
+                return showErr(skippedQ > 0 ? `সব ${skippedQ}টি প্রশ্ন আগেই প্রশ্ন ব্যাংকে রয়েছে।` : 'কোনো বৈধ প্রশ্ন, নোট বা শব্দ পাওয়া যায়নি।');
+            }
+
+            const parts = [];
+            if (addedQ) parts.push(`${addedQ}টি প্রশ্ন`);
+            if (addedN) parts.push(`${addedN}টি নোট`);
+            if (addedW) parts.push(`${addedW}টি শব্দ`);
+            const summary = `সফলভাবে যোগ হয়েছে: ${parts.join(', ')}!` + (skippedQ ? ` (${skippedQ}টি ডুপ্লিকেট বাদ দেওয়া হয়েছে)` : '');
+
+            persist(summary);
+            msgBox.className = 'p-3 rounded-xl text-xs font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800';
+            msgBox.textContent = '✅ ' + summary;
+            document.getElementById('aiJsonInput').value = '';
+        }
+
+        // =========================================================================
+        // 5F. FILES, BACKUP, GOOGLE DRIVE SYNC & PUBLISH
+        // =========================================================================
+        function renderFiles() {
+            const connected = isDriveConnected();
+            const isFileProto = location.protocol === 'file:';
+
+            document.getElementById('app').innerHTML = `
+                <div class="max-w-2xl space-y-4">
+                    <h1 class="text-2xl font-bold">ফাইল, ব্যাকআপ ও প্রকাশ</h1>
+
+                    <!-- GOOGLE DRIVE SYNC CARD -->
+                    <div class="bg-white dark:bg-zinc-900 rounded-2xl border ${connected ? 'border-emerald-300 dark:border-emerald-800' : 'border-zinc-200/80 dark:border-zinc-800'} p-5 space-y-4 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-lg">☁️</span>
+                                <div>
+                                    <div class="font-bold text-base">Google Drive ক্লাউড সিঙ্ক</div>
+                                    <div class="text-xs text-zinc-500">
+                                        ${connected ? 'কানেক্টেড আছে' : 'ডিসকানেক্টেড'}${gdrive.lastSync ? ` • সর্বশেষ সিঙ্ক: ${esc(gdrive.lastSync)}` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${connected ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'}">
+                                ${connected ? '● অনলাইন' : '○ অফলাইন'}
+                            </span>
+                        </div>
+
+                        ${isFileProto ? `
+                            <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
+                                <strong>⚠️ লক্ষ্য করুন:</strong> আপনি ফাইলটি সরাসরি <code class="px-1 rounded bg-amber-100 dark:bg-amber-900/50">file://</code> থেকে খুলেছেন। Google OAuth নিরাপত্তার জন্য এটি <code class="px-1 rounded bg-amber-100 dark:bg-amber-900/50">http://localhost</code> (যেমন VS Code Live Server) অথবা লাইভ <code class="px-1 rounded bg-amber-100 dark:bg-amber-900/50">https://</code> ডোমেইনে চালাতে হবে।
+                            </div>
+                        ` : ''}
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="block space-y-1">
+                                <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400">Google OAuth Client ID</span>
+                                <input id="gdClientId" type="text" value="${esc(gdrive.clientId)}" placeholder="xxxx.apps.googleusercontent.com"
+                                    class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs focus:outline-none focus:border-emerald-500">
+                            </label>
+                            <label class="block space-y-1">
+                                <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400">ড্রাইভ ফাইলের নাম</span>
+                                <input id="gdFileName" type="text" value="${esc(gdrive.fileName)}" placeholder="chakri-prostuti-questions.json"
+                                    class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs focus:outline-none focus:border-emerald-500">
+                            </label>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="saveDriveConfig()"
+                                class="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-xs font-bold">
+                                💾 সেটিংস সেভ
+                            </button>
+                            ${connected ? `
+                                <button type="button" onclick="saveToDrive(false)" ${gdBusy ? 'disabled' : ''}
+                                    class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm disabled:opacity-50">
+                                    ☁️ ড্রাইভে সেভ করুন (${Q.length})
+                                </button>
+                                <button type="button" onclick="loadFromDrive()" ${gdBusy ? 'disabled' : ''}
+                                    class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm disabled:opacity-50">
+                                    ⬇️ ড্রাইভ থেকে আনুন
+                                </button>
+                                <button type="button" onclick="disconnectDrive()"
+                                    class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-bold">
+                                    ডিসকানেক্ট
+                                </button>
+                            ` : `
+                                <button type="button" onclick="connectDrive()"
+                                    class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+                                    🔗 Google Drive কানেক্ট করুন
+                                </button>
+                            `}
+                        </div>
+
+                        <label class="inline-flex items-center gap-2 text-xs font-semibold text-zinc-600 dark:text-zinc-300 cursor-pointer pt-1">
+                            <input type="checkbox" ${gdrive.autoSync ? 'checked' : ''} onchange="toggleAutoSync(this.checked)" class="rounded text-emerald-600">
+                            <span>প্রশ্ন যোগ/এডিট/ডিলিট করলে স্বয়ংক্রিয়ভাবে Google Drive-এ সিঙ্ক হবে (কানেক্টেড অবস্থায়)</span>
+                        </label>
+
+                        <details class="pt-2 border-t border-zinc-100 dark:border-zinc-800 text-xs text-zinc-600 dark:text-zinc-400">
+                            <summary class="font-bold text-emerald-700 dark:text-emerald-400 cursor-pointer">📘 Client ID কীভাবে পাবেন? (২ মিনিটের সেটআপ গাইড)</summary>
+                            <ol class="list-decimal pl-5 mt-2 space-y-1.5 leading-relaxed">
+                                <li><strong>console.cloud.google.com</strong>-এ গিয়ে নতুন প্রজেক্ট তৈরি করুন।</li>
+                                <li><strong>APIs &amp; Services → Library</strong> থেকে <strong>Google Drive API</strong> সার্চ করে Enable করুন।</li>
+                                <li><strong>OAuth consent screen</strong>-এ External সিলেক্ট করে নিজের Gmail টি <strong>Test users</strong> তালিকায় যোগ করুন।</li>
+                                <li><strong>Credentials → Create Credentials → OAuth client ID</strong> → Application type: <strong>Web application</strong> দিন।</li>
+                                <li><strong>Authorized JavaScript origins</strong>-এ আপনার সাইটের ঠিকানা দিন (যেমন: <code class="px-1 rounded bg-zinc-100 dark:bg-zinc-800">http://localhost:5500</code> বা <code class="px-1 rounded bg-zinc-100 dark:bg-zinc-800">https://yoursite.com</code>)।</li>
+                                <li>তৈরি হওয়া <strong>Client ID</strong> কপি করে উপরের বক্সে বসিয়ে <strong>সেটিংস সেভ</strong> ও <strong>কানেক্ট</strong> করুন।</li>
+                            </ol>
+                        </details>
+                    </div>
+
+                    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-5 space-y-2.5">
+                        <div class="font-bold text-base">১. CSV থেকে প্রশ্ন আনুন</div>
+                        <p class="text-xs text-zinc-500">কলাম: subject, topic, question, a, b, c, d, answer (a/b/c/d), explanation, exam</p>
+                        <input type="file" id="csvIn" accept=".csv" class="block w-full text-xs text-zinc-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-emerald-50 file:text-emerald-700 file:font-bold">
+                    </div>
+
+                    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-5 space-y-3">
+                        <div class="font-bold text-base">২. ব্যাকআপ ও রিস্টোর (JSON)</div>
+                        <p class="text-xs text-zinc-500">বর্তমান ${Q.length}টি প্রশ্ন, ${Object.keys(NOTES).length}টি টপিক নোট ও ${WORDS.length}টি শব্দ সংরক্ষণ করুন বা পুরনো ব্যাকআপ ফেরত আনুন।</p>
+                        <div class="flex flex-wrap gap-2.5">
+                            <button type="button" onclick="download('chakri-prostuti-backup.json', JSON.stringify(getFullBackupPayload(), null, 2), 'application/json')"
+                                class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">⬇️ পূর্ণাঙ্গ ব্যাকআপ ডাউনলোড</button>
+                            <label class="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 text-xs font-bold cursor-pointer">
+                                ⬆️ ব্যাকআপ রিস্টোর <input type="file" id="resIn" accept=".json" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-5 space-y-3">
+                        <div class="font-bold text-base">৩. ছাত্রদের index.html আপডেট করুন</div>
+                        <p class="text-xs text-zinc-500">আপনার কম্পিউটারে থাকা <code class="px-1 rounded bg-zinc-100 dark:bg-zinc-800">index.html</code> ফাইলটি সিলেক্ট করলে সেটি বর্তমান সব ${Q.length}টি প্রশ্ন, সব টপিক নোট ও ${WORDS.length}টি স্পেলিং শব্দসহ আপডেট হয়ে ডাউনলোড হয়ে যাবে।</p>
+                        <label class="inline-block px-4 py-2.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold cursor-pointer">
+                            🚀 index.html সিলেক্ট করে আপডেট করুন
+                            <input type="file" id="pubIn" accept=".html" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('csvIn').onchange = async e => {
+                const f = e.target.files[0]; if (!f) return;
+                let rows = parseCSV(await f.text());
+                if (rows[0]?.[0]?.trim().toLowerCase() === 'subject') rows = rows.slice(1);
+                const seen = new Set(Q.map(qKey)); let ok = 0;
+                rows.forEach(r => {
+                    const [s = '', t = '', q = '', a = '', b = '', c = '', d = '', k = '', exp = '', ex = ''] = r.map(v => v.trim());
+                    const ai = ['a', 'b', 'c', 'd'].indexOf(k.toLowerCase());
+                    const item = { s, t, q, o: [a, b, c, d], a: ai, e: exp, x: ex };
+                    if (s && t && q && a && b && c && d && ai >= 0 && !seen.has(qKey(item))) { seen.add(qKey(item)); Q.push(item); ok++; }
+                });
+                persist(`${ok}টি নতুন প্রশ্ন যোগ হয়েছে।`);
+                renderFiles();
+            };
+
+            document.getElementById('resIn').onchange = async e => {
+                const f = e.target.files[0]; if (!f) return;
+                try {
+                    const d = JSON.parse(await f.text());
+                    const isOldArr = Array.isArray(d) && d.every(q => q.s && q.t && q.q && Array.isArray(q.o));
+                    const isNewObj = d && typeof d === 'object' && Array.isArray(d.questions);
+                    if (!isOldArr && !isNewObj) throw 0;
+                    const msg = isNewObj
+                        ? `${d.questions.length}টি প্রশ্ন, ${Object.keys(d.notes || {}).length}টি টপিক নোট ও ${(d.words || []).length}টি শব্দ`
+                        : `${d.length}টি প্রশ্ন`;
+                    confirmAction('ব্যাকআপ রিস্টোর করবেন?', `বর্তমান ডেটা বদলে ${msg} লোড হবে।`, () => {
+                        applyBackupPayload(d); persist(`${msg} রিস্টোর হয়েছে।`); renderFiles();
+                    });
+                } catch { toast('সঠিক JSON ব্যাকআপ ফাইল নয়।'); }
+            };
+
+            document.getElementById('pubIn').onchange = async e => {
+                const f = e.target.files[0]; if (!f) return;
+                const html = await f.text();
+                const safeQ = JSON.stringify(Q).replace(/</g, '\\u003c');
+                const safeN = JSON.stringify(NOTES).replace(/</g, '\\u003c');
+                const safeW = JSON.stringify(WORDS).replace(/</g, '\\u003c');
+                let updated = html.replace(/(<script type="application\/json" id="data">)[\s\S]*?(<\/script>)/, `$1${safeQ}$2`);
+                updated = updated.replace(/(<script type="application\/json" id="notesData">)[\s\S]*?(<\/script>)/, `$1${safeN}$2`);
+                updated = updated.replace(/(<script type="application\/json" id="wordsData">)[\s\S]*?(<\/script>)/, `$1${safeW}$2`);
+                if (updated === html) return toast('ফাইলে সঠিক data ট্যাগ পাওয়া যায়নি।');
+                download('index.html', updated, 'text/html;charset=utf-8');
+                toast('সব প্রশ্ন, টপিক নোট ও শব্দসহ index.html ডাউনলোড হয়েছে!');
+            };
+        }
+
+        function parseCSV(t) {
+            const r = [[]]; let f = '', q = false; t = t.replace(/^\uFEFF/, '');
+            for (let i = 0; i < t.length; i++) {
+                const c = t[i];
+                if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+                else if (c === '"') q = true;
+                else if (c === ',') { r[r.length - 1].push(f); f = ''; }
+                else if (c === '\n') { r[r.length - 1].push(f); f = ''; r.push([]); }
+                else if (c !== '\r') f += c;
+            }
+            r[r.length - 1].push(f);
+            return r.filter(x => x.some(v => v.trim()));
+        }
+
+        function download(name, text, type) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([text], { type }));
+            a.download = name;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        }
+
+        // =========================================================================
+        // 6. BOOTSTRAP
+        // =========================================================================
+        applyTheme();
+        render();
+    </script>
+</body>
+</html>
