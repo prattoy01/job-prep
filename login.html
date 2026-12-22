@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shikhor — Login &amp; Create Account</title>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ==================== AMBIENT PAGE BACKGROUND (DESKTOP) ==================== */
+        .page-bg {
+            background:
+                radial-gradient(circle at 18% 20%, rgba(99, 102, 241, 0.22), transparent 45%),
+                radial-gradient(circle at 82% 80%, rgba(139, 92, 246, 0.20), transparent 45%),
+                #0b0d1f;
+        }
+
+        /* ==================== HEADER GRADIENT & DIAGONAL RIBBONS ==================== */
+        .auth-header {
+            position: relative;
+            overflow: hidden;
+            transition: background 0.55s cubic-bezier(0.22, 1, 0.36, 1), height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .header-login {
+            background: linear-gradient(155deg, #10122c 0%, #171a42 52%, #242663 100%);
+        }
+        .header-signup {
+            background: linear-gradient(155deg, #3c4ff7 0%, #5865f2 55%, #7367f0 100%);
+        }
+
+        /* Glowing diagonal light bands */
+        .ribbon {
+            position: absolute;
+            border-radius: 9999px;
+            pointer-events: none;
+            transition: all 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .ribbon-1 {
+            width: 340px;
+            height: 74px;
+            right: -95px;
+            top: -10px;
+            transform: rotate(-32deg);
+            background: linear-gradient(90deg, rgba(99, 102, 241, 0.05), rgba(129, 140, 248, 0.55), rgba(167, 139, 250, 0.2));
+            filter: blur(2px);
+        }
+        .ribbon-2 {
+            width: 360px;
+            height: 62px;
+            right: -70px;
+            top: 82px;
+            transform: rotate(-32deg);
+            background: linear-gradient(90deg, rgba(91, 91, 246, 0.08), rgba(114, 124, 255, 0.42), rgba(167, 139, 250, 0.12));
+        }
+        .ribbon-3 {
+            width: 240px;
+            height: 52px;
+            left: -70px;
+            bottom: -16px;
+            transform: rotate(-32deg);
+            background: linear-gradient(90deg, rgba(99, 102, 241, 0.25), rgba(129, 140, 248, 0.06));
+        }
+        .header-signup .ribbon-1 {
+            transform: rotate(-22deg) translate(-18px, 14px);
+            background: linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.22), rgba(255,255,255,0.04));
+        }
+        .header-signup .ribbon-2 {
+            transform: rotate(-22deg) translate(-10px, 18px);
+            background: linear-gradient(90deg, rgba(255,255,255,0.05), rgba(255,255,255,0.16), rgba(255,255,255,0.03));
+        }
+
+        /* ==================== SPLASH SCREEN ANIMATIONS ==================== */
+        .splash-bg {
+            background: linear-gradient(155deg, #2737c9 0%, #4e5bf6 48%, #6d5dfc 100%);
+        }
+        @keyframes splashLogoPop {
+            0% { opacity: 0; transform: scale(0.45) rotate(-18deg); }
+            65% { opacity: 1; transform: scale(1.08) rotate(4deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        @keyframes splashTextReveal {
+            0% { opacity: 0; max-width: 0; transform: translateX(-10px); }
+            100% { opacity: 1; max-width: 190px; transform: translateX(0); }
+        }
+        .anim-splash-logo {
+            animation: splashLogoPop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        .anim-splash-text {
+            opacity: 0;
+            max-width: 0;
+            overflow: hidden;
+            animation: splashTextReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
+        }
+
+        /* ==================== VIEW & INPUT TRANSITIONS ==================== */
+        @keyframes slideFadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .anim-in {
+            animation: slideFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* OTP Box Stagger Pop-in */
+        @keyframes otpPop {
+            0% { opacity: 0; transform: translateY(22px) scale(0.85); }
+            70% { opacity: 1; transform: translateY(-3px) scale(1.03); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .otp-pop {
+            opacity: 0;
+            animation: otpPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* OTP Error Shake */
+        @keyframes shakeX {
+            0%, 100% { transform: translateX(0); }
+            18% { transform: translateX(-9px); }
+            36% { transform: translateX(8px); }
+            54% { transform: translateX(-6px); }
+            72% { transform: translateX(5px); }
+            88% { transform: translateX(-2px); }
+        }
+        .anim-shake {
+            animation: shakeX 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+
+        /* ==================== 6-PETAL ORBITAL LOADER (CHECKING CODE) ==================== */
+        @keyframes orbitSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes petalPulse {
+            0%, 100% { transform: rotate(var(--deg)) translateY(-36px) scaleY(1); opacity: 0.92; }
+            50% { transform: rotate(var(--deg)) translateY(-42px) scaleY(1.12); opacity: 1; }
+        }
+        .petal-wheel {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            animation: orbitSpin 1.35s linear infinite;
+        }
+        .petal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 18px;
+            height: 36px;
+            margin-left: -9px;
+            margin-top: -18px;
+            border-radius: 9999px;
+            background: linear-gradient(180deg, #9b6bff 0%, #6d5dfc 100%);
+            animation: petalPulse 1.1s ease-in-out infinite;
+            animation-delay: var(--delay);
+        }
+
+        /* ==================== SCALLOPED VERIFIED BADGE POP ==================== */
+        @keyframes badgeBounce {
+            0% { opacity: 0; transform: scale(0.35) rotate(-25deg); }
+            60% { opacity: 1; transform: scale(1.12) rotate(6deg); }
+            80% { transform: scale(0.95) rotate(-2deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        @keyframes checkDraw {
+            from { stroke-dashoffset: 60; }
+            to { stroke-dashoffset: 0; }
+        }
+        .anim-badge {
+            animation: badgeBounce 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        .anim-check {
+            stroke-dasharray: 60;
+            stroke-dashoffset: 60;
+            animation: checkDraw 0.45s ease-out 0.25s forwards;
+        }
+
+        /* Input focus ring polish */
+        .field-wrap {
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .field-wrap:focus-within {
+            border-color: #5b5bf6;
+            box-shadow: 0 0 0 3.5px rgba(91, 91, 246, 0.14);
+        }
+
+        /* Social buttons */
+        .social-btn {
+            transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+        }
+        .social-btn:hover {
+            border-color: #c7d2fe;
+            background-color: #f8fafc;
+            transform: translateY(-2px);
+        }
+        .social-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Primary CTA */
+        .primary-cta {
+            background: linear-gradient(135deg, #5758f6 0%, #6b63ff 100%);
+            box-shadow: 0 10px 24px -8px rgba(91, 91, 246, 0.55);
+            transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+        .primary-cta:hover {
+            filter: brightness(1.04);
+            box-shadow: 0 14px 28px -8px rgba(91, 91, 246, 0.65);
+        }
+        .primary-cta:active {
+            transform: scale(0.985);
+        }
+
+        /* ==================== SIMPLE DESKTOP SIDE PANEL ==================== */
+        @keyframes softFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        @keyframes softGlow {
+            0%, 100% { opacity: 0.35; transform: scale(1); }
+            50% { opacity: 0.55; transform: scale(1.06); }
+        }
+        .anim-soft-float {
+            animation: softFloat 4.8s ease-in-out infinite;
+        }
+        .anim-soft-glow {
+            animation: softGlow 6s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="page-bg min-h-screen flex items-center justify-center sm:p-5 lg:p-8 overflow-x-hidden">
+
+    <!-- ==================== DESKTOP SPLIT LAYOUT WRAPPER ==================== -->
+    <div class="w-full max-w-[1160px] flex items-center justify-center lg:justify-between gap-10 xl:gap-14">
+
+        <!-- ==================== SIMPLE DESKTOP LEFT PANEL ==================== -->
+        <section id="desktopShowcase" class="hidden lg:flex relative flex-1 min-h-[700px] rounded-[36px] border border-white/10 bg-[#10132b]/85 overflow-hidden p-12 flex-col justify-between shadow-2xl shadow-black/40">
+            <!-- Single Subtle Ambient Glow -->
+            <div class="anim-soft-glow absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] h-[360px] rounded-full bg-indigo-500/20 blur-3xl pointer-events-none"></div>
+
+            <!-- Minimal Top Brand -->
+            <div class="relative z-10 flex items-center justify-between gap-3">
+                <a href="/" class="flex items-center gap-3 hover:opacity-90 transition-opacity">
+                    <div class="w-9 h-9 rounded-full bg-white flex items-center justify-center shadow-sm">
+                        <svg class="w-5 h-5 text-[#4e5bf6]" viewBox="0 0 36 36" fill="none">
+                            <path d="M18 7L29 26.5H23.2L18 17.2L12.8 26.5H7L18 7Z" fill="currentColor"/>
+                            <path d="M18 20.5L21.6 26.5H14.4L18 20.5Z" fill="#818cf8"/>
+                        </svg>
+                    </div>
+                    <span class="text-white font-bold text-lg tracking-tight">Shikhor</span>
+                </a>
+                <a href="/" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-medium text-indigo-100 transition-colors">
+                    &larr; Back to App
+                </a>
+            </div>
+
+            <!-- Calm Center Visual & Copy -->
+            <div class="relative z-10 flex flex-col items-start gap-7 my-auto py-8">
+                <!-- Minimal Floating Emblem -->
+                <div class="relative flex items-center justify-center w-28 h-28">
+                    <div class="absolute inset-0 rounded-full border border-indigo-400/20"></div>
+                    <div class="absolute -inset-3 rounded-full border border-indigo-400/10"></div>
+                    <div class="anim-soft-float w-20 h-20 rounded-3xl bg-white/10 border border-white/15 backdrop-blur-md flex items-center justify-center shadow-xl shadow-black/30">
+                        <svg class="w-10 h-10 text-indigo-300" viewBox="0 0 36 36" fill="none">
+                            <path d="M18 6L30 27H23.5L18 17.4L12.5 27H6L18 6Z" fill="currentColor"/>
+                            <path d="M18 20.8L21.8 27H14.2L18 20.8Z" fill="#ffffff"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Clean Heading & Tagline -->
+                <div class="space-y-3 max-w-md">
+                    <h2 class="text-4xl font-extrabold text-white leading-[1.18] tracking-tight">
+                        Prepare smarter,<br>
+                        <span class="bg-gradient-to-r from-indigo-300 to-sky-300 bg-clip-text text-transparent">reach the peak.</span>
+                    </h2>
+                    <p class="text-[15px] text-indigo-100/70 leading-relaxed">
+                        BCS, ব্যাংক ও সরকারি চাকরির গোছানো প্রস্তুতি — একদম সহজ ও পরিচ্ছন্ন একটি জায়গায়।
+                    </p>
+                </div>
+            </div>
+
+            <!-- Minimal Feature Row -->
+            <div class="relative z-10 flex flex-wrap items-center gap-x-6 gap-y-2 pt-5 border-t border-white/10 text-xs font-medium text-indigo-200/80">
+                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>Topic Notes</span>
+                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>Spelling Practice</span>
+                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Timed Mock Tests</span>
+            </div>
+        </section>
+
+        <!-- ==================== APP CONTAINER (FULL-BLEED MOBILE / SLEEK CARD DESKTOP) ==================== -->
+        <div id="shell" class="relative w-full sm:max-w-[410px] min-h-screen sm:min-h-[780px] sm:max-h-[840px] bg-white sm:rounded-[40px] shadow-2xl shadow-black/50 overflow-hidden flex flex-col shrink-0">
+
+            <!-- ==================== 1. SPLASH SCREEN ==================== -->
+            <div id="splashScreen" class="splash-bg absolute inset-0 z-40 flex items-center justify-center transition-all duration-500 ease-out">
+                <div class="flex items-center gap-3.5 px-6">
+                    <div class="anim-splash-logo w-16 h-16 rounded-full bg-white shadow-2xl flex items-center justify-center shrink-0">
+                        <svg class="w-9 h-9 text-[#4e5bf6]" viewBox="0 0 36 36" fill="none">
+                            <path d="M18 7L29 26.5H23.2L18 17.2L12.8 26.5H7L18 7Z" fill="currentColor"/>
+                            <path d="M18 20.5L21.6 26.5H14.4L18 20.5Z" fill="#818cf8"/>
+                        </svg>
+                    </div>
+                    <div class="anim-splash-text whitespace-nowrap text-white">
+                        <div class="text-3xl font-extrabold tracking-tight leading-none">Shikhor</div>
+                        <div class="text-[11px] text-indigo-100/85 font-medium mt-1">শিখরে পৌঁছানোর প্রস্তুতি</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== 2. AUTH SCREEN (LOGIN & CREATE ACCOUNT) ==================== -->
+            <div id="authView" class="flex-1 flex flex-col bg-white overflow-y-auto">
+
+                <!-- Dynamic Gradient Header with Diagonal Light Ribbons -->
+                <header id="authHeader" class="auth-header header-login px-7 pt-10 pb-11 text-white shrink-0">
+                    <span class="ribbon ribbon-1"></span>
+                    <span class="ribbon ribbon-2"></span>
+                    <span class="ribbon ribbon-3"></span>
+
+                    <!-- Login Brand Pill & Back to App Link -->
+                    <div id="headerBrand" class="relative z-10 flex items-center justify-between gap-2.5 mb-7">
+                        <div class="inline-flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm">
+                                <svg class="w-4 h-4 text-[#4e5bf6]" viewBox="0 0 36 36" fill="none">
+                                    <path d="M18 7L29 26.5H23.2L18 17.2L12.8 26.5H7L18 7Z" fill="currentColor"/>
+                                    <path d="M18 20.5L21.6 26.5H14.4L18 20.5Z" fill="#818cf8"/>
+                                </svg>
+                            </div>
+                            <span class="font-bold text-lg tracking-tight">Shikhor</span>
+                        </div>
+                        <a href="/" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11.5px] font-medium text-white/90 transition-colors">
+                            &larr; App
+                        </a>
+                    </div>
+
+                    <!-- Sign-Up Back Button -->
+                    <button id="signupBackBtn" type="button" onclick="switchAuthMode('login')"
+                        class="relative z-10 hidden items-center gap-1.5 text-sm font-medium text-white/90 hover:text-white mb-5 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                        <span>Back</span>
+                    </button>
+
+                    <!-- Dynamic Header Copy -->
+                    <div id="headerTextWrap" class="relative z-10 anim-in">
+                        <h1 id="headerTitle" class="text-[31px] font-bold tracking-tight leading-[1.12]">Welcome Back</h1>
+                        <p id="headerSubtitle" class="text-[13.5px] text-indigo-100/80 mt-2 font-medium">
+                            Continue your BCS, Bank &amp; Job prep.
+                        </p>
+                    </div>
+                </header>
+
+                <!-- Rounded White Body Sheet -->
+                <main class="flex-1 px-7 pt-6 pb-6 flex flex-col justify-between bg-white -mt-5 rounded-t-[28px] relative z-10">
+                    <div>
+                        <!-- Inline Validation / Status Notice -->
+                        <div id="authNotice" class="hidden" role="alert"></div>
+
+                        <!-- LOGIN FORM -->
+                        <form id="loginForm" class="space-y-3.5" novalidate>
+                            <div class="field-wrap flex items-center gap-3 h-[52px] px-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+                                <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                </svg>
+                                <input id="loginEmail" type="email" autocomplete="email" placeholder="Email"
+                                    class="w-full bg-transparent text-[14.5px] text-slate-900 placeholder-slate-400 focus:outline-none">
+                            </div>
+
+                            <div class="field-wrap flex items-center gap-3 h-[52px] px-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+                                <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                                </svg>
+                                <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password"
+                                    class="w-full bg-transparent text-[14.5px] text-slate-900 placeholder-slate-400 focus:outline-none">
+                                <button type="button" onclick="togglePassword('loginPassword', this)" aria-label="Toggle password visibility"
+                                    class="text-slate-400 hover:text-slate-600 transition-colors p-1 shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <div class="flex justify-end pt-0.5">
+                                <button type="button" onclick="openForgotFlow()"
+                                    class="text-[12.5px] font-semibold text-[#5b5bf6] hover:text-[#4338ca] transition-colors">
+                                    Forgot password?
+                                </button>
+                            </div>
+
+                            <button id="loginSubmitBtn" type="submit"
+                                class="primary-cta w-full h-[52px] rounded-2xl text-white font-semibold text-[15px] flex items-center justify-center">
+                                <span>Log in</span>
+                            </button>
+                        </form>
+
+                        <!-- CREATE ACCOUNT FORM -->
+                        <form id="signupForm" class="hidden space-y-3" novalidate>
+                            <div class="field-wrap flex items-center gap-3 h-[48px] px-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+                                <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                </svg>
+                                <input id="signupName" type="text" autocomplete="name" placeholder="Full name"
+                                    class="w-full bg-transparent text-[14.5px] text-slate-900 placeholder-slate-400 focus:outline-none">
+                            </div>
+
+                            <div class="field-wrap flex items-center gap-3 h-[48px] px-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+                                <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                </svg>
+                                <input id="signupEmail" type="email" autocomplete="email" placeholder="Email"
+                                    class="w-full bg-transparent text-[14.5px] text-slate-900 placeholder-slate-400 focus:outline-none">
+                            </div>
+
+                            <div class="field-wrap flex items-center gap-3 h-[48px] px-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+                                <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                                </svg>
+                                <input id="signupPassword" type="password" autocomplete="new-password" placeholder="Password"
+                                    class="w-full bg-transparent text-[14.5px] text-slate-900 placeholder-slate-400 focus:outline-none">
+                                <button type="button" onclick="togglePassword('signupPassword', this)" aria-label="Toggle password visibility"
+                                    class="text-slate-400 hover:text-slate-600 transition-colors p-1 shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <div class="field-wrap flex items-center gap-3 h-[48px] px-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+                                <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                                </svg>
+                                <input id="signupConfirm" type="password" autocomplete="new-password" placeholder="Confirm password"
+                                    class="w-full bg-transparent text-[14.5px] text-slate-900 placeholder-slate-400 focus:outline-none">
+                                <button type="button" onclick="togglePassword('signupConfirm', this)" aria-label="Toggle password visibility"
+                                    class="text-slate-400 hover:text-slate-600 transition-colors p-1 shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <button id="signupSubmitBtn" type="submit"
+                                class="primary-cta w-full h-[50px] mt-1 rounded-2xl text-white font-semibold text-[15px] flex items-center justify-center">
+                                <span>Create account</span>
+                            </button>
+                        </form>
+
+                        <!-- Social Sign-In Section -->
+                        <div class="mt-6 space-y-4">
+                            <div class="flex items-center gap-3 text-[12px] font-medium text-slate-400">
+                                <span class="flex-1 h-px bg-slate-200"></span>
+                                <span>or continue with</span>
+                                <span class="flex-1 h-px bg-slate-200"></span>
+                            </div>
+
+                            <div class="grid grid-cols-5 gap-2.5">
+                                <!-- Google -->
+                                <button type="button" onclick="handleSocial('Google')" aria-label="Continue with Google"
+                                    class="social-btn h-12 rounded-2xl border border-slate-200 flex items-center justify-center bg-white">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24">
+                                        <path fill="#EA4335" d="M12 5.04c1.73 0 3.29.6 4.52 1.77l3.38-3.38C17.85 1.52 15.18.4 12 .4 7.36.4 3.35 3.06 1.4 6.95l3.94 3.06C6.28 7.18 8.9 5.04 12 5.04z"/>
+                                        <path fill="#4285F4" d="M23.64 12.27c0-.85-.08-1.67-.22-2.46H12v4.65h6.52a5.57 5.57 0 01-2.42 3.66l3.72 2.89c2.18-2.01 3.82-4.96 3.82-8.74z"/>
+                                        <path fill="#FBBC05" d="M5.34 14.01A6.97 6.97 0 014.96 12c0-.7.12-1.38.34-2.01L1.36 6.93A11.57 11.57 0 00.4 12c0 1.87.45 3.63 1.24 5.2l3.7-3.19z"/>
+                                        <path fill="#34A853" d="M12 23.6c3.18 0 5.85-1.05 7.82-2.85l-3.72-2.89c-1.05.71-2.4 1.13-4.1 1.13-3.1 0-5.72-2.14-6.66-5.01l-3.7 3.19C3.58 20.99 7.46 23.6 12 23.6z"/>
+                                    </svg>
+                                </button>
+                                <!-- Facebook -->
+                                <button type="button" onclick="handleSocial('Facebook')" aria-label="Continue with Facebook"
+                                    class="social-btn h-12 rounded-2xl border border-slate-200 flex items-center justify-center bg-white">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="#1877F2">
+                                        <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.514c-1.491 0-1.956.93-1.956 1.886v2.268h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/>
+                                    </svg>
+                                </button>
+                                <!-- Apple -->
+                                <button type="button" onclick="handleSocial('Apple')" aria-label="Continue with Apple"
+                                    class="social-btn h-12 rounded-2xl border border-slate-200 flex items-center justify-center bg-white text-slate-900">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.05.62-2.71 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.07-.52 2.71-1.3z"/>
+                                    </svg>
+                                </button>
+                                <!-- Discord -->
+                                <button type="button" onclick="handleSocial('Discord')" aria-label="Continue with Discord"
+                                    class="social-btn h-12 rounded-2xl border border-slate-200 flex items-center justify-center bg-white text-[#5865F2]">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+                                    </svg>
+                                </button>
+                                <!-- TikTok -->
+                                <button type="button" onclick="handleSocial('TikTok')" aria-label="Continue with TikTok"
+                                    class="social-btn h-12 rounded-2xl border border-slate-200 flex items-center justify-center bg-white text-slate-900">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.74a4.85 4.85 0 0 1-1.01-.05z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Auth Mode Switch & Guest Link -->
+                    <div class="pt-6 space-y-2 text-center text-[13.5px] text-slate-500">
+                        <div>
+                            <span id="bottomSwitchText">New here?</span>
+                            <button id="bottomSwitchBtn" type="button" onclick="toggleAuthMode()"
+                                class="font-semibold text-[#5b5bf6] hover:text-[#4338ca] ml-1 transition-colors">
+                                Sign up
+                            </button>
+                        </div>
+                        <a href="/" class="inline-block text-[12px] font-medium text-slate-400 hover:text-slate-600 transition-colors">
+                            Continue as guest &rarr;
+                        </a>
+                    </div>
+                </main>
+            </div>
+
+            <!-- ==================== 3. OTP VERIFICATION SCREEN ==================== -->
+            <div id="otpView" class="hidden flex-1 flex-col justify-between bg-white px-7 pt-9 pb-7 overflow-y-auto">
+                <div>
+                    <!-- Back to Login -->
+                    <button type="button" onclick="closeForgotFlow()"
+                        class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                        <span>Back</span>
+                    </button>
+
+                    <div class="mt-8 text-center flex flex-col items-center">
+                        <!-- Animated Mail Icon -->
+                        <div id="otpEnvelope" class="relative w-20 h-16 rounded-2xl bg-gradient-to-br from-[#5b5bf6] to-[#7c65f7] shadow-lg shadow-indigo-500/25 flex items-center justify-center mb-7">
+                            <svg class="w-10 h-10 text-white/95" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                            </svg>
+                            <span class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-white border-[3px] border-[#5b5bf6]"></span>
+                        </div>
+
+                        <h2 id="otpTitle" class="text-[26px] font-bold text-slate-900 tracking-tight">Check your email</h2>
+                        <p id="otpSub" class="text-[13.5px] text-slate-500 mt-2 leading-relaxed">
+                            Enter the code sent to <br>
+                            <strong id="otpEmailDisplay" class="text-slate-700 font-semibold">student@shikhor.app</strong>
+                        </p>
+
+                        <!-- Stage A: 6-Digit Code Inputs -->
+                        <div id="otpInputStage" class="w-full mt-8 space-y-5">
+                            <div id="otpBoxRow" class="grid grid-cols-6 gap-2.5">
+                                <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" style="animation-delay:0.03s"
+                                    class="otp-box otp-pop w-full h-14 text-center text-xl font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:border-[#5b5bf6] focus:ring-2 focus:ring-indigo-100 transition-colors">
+                                <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" style="animation-delay:0.08s"
+                                    class="otp-box otp-pop w-full h-14 text-center text-xl font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:border-[#5b5bf6] focus:ring-2 focus:ring-indigo-100 transition-colors">
+                                <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" style="animation-delay:0.13s"
+                                    class="otp-box otp-pop w-full h-14 text-center text-xl font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:border-[#5b5bf6] focus:ring-2 focus:ring-indigo-100 transition-colors">
+                                <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" style="animation-delay:0.18s"
+                                    class="otp-box otp-pop w-full h-14 text-center text-xl font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:border-[#5b5bf6] focus:ring-2 focus:ring-indigo-100 transition-colors">
+                                <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" style="animation-delay:0.23s"
+                                    class="otp-box otp-pop w-full h-14 text-center text-xl font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:border-[#5b5bf6] focus:ring-2 focus:ring-indigo-100 transition-colors">
+                                <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" style="animation-delay:0.28s"
+                                    class="otp-box otp-pop w-full h-14 text-center text-xl font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:border-[#5b5bf6] focus:ring-2 focus:ring-indigo-100 transition-colors">
+                            </div>
+
+                            <div class="flex flex-col items-center gap-3 pt-1">
+                                <button id="resendBtn" type="button" onclick="resendOtp()" disabled
+                                    class="text-[13px] font-semibold text-[#5b5bf6] disabled:text-slate-400 disabled:cursor-default transition-colors">
+                                    Resend code in <span id="resendTimer">30</span>s
+                                </button>
+                                <button type="button" onclick="fillDemoOtp()"
+                                    class="px-3.5 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-[#5b5bf6] text-[11.5px] font-semibold transition-colors">
+                                    Use demo code: 090810
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Stage B: 6-Petal Checking Loader -->
+                        <div id="otpCheckingStage" class="hidden mt-12 flex items-center justify-center">
+                            <div class="petal-wheel" aria-label="Checking code">
+                                <span class="petal" style="--deg:0deg;--delay:0s"></span>
+                                <span class="petal" style="--deg:60deg;--delay:-0.18s"></span>
+                                <span class="petal" style="--deg:120deg;--delay:-0.36s"></span>
+                                <span class="petal" style="--deg:180deg;--delay:-0.54s"></span>
+                                <span class="petal" style="--deg:240deg;--delay:-0.72s"></span>
+                                <span class="petal" style="--deg:300deg;--delay:-0.9s"></span>
+                            </div>
+                        </div>
+
+                        <!-- Stage C: Verified Scalloped Badge -->
+                        <div id="otpVerifiedStage" class="hidden mt-10 flex items-center justify-center">
+                            <svg class="anim-badge w-28 h-28 drop-shadow-lg" viewBox="0 0 120 120" fill="none">
+                                <defs>
+                                    <linearGradient id="verifiedGrad" x1="15" y1="15" x2="105" y2="105" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#8b5cf6"/>
+                                        <stop offset="1" stop-color="#5b5bf6"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M60 8C66 8 70.5 14.5 76 16.3C81.7 18.2 89.2 15.8 93.7 19.6C98.2 23.4 97.6 31.2 100.8 36.2C104 41.2 111.5 44.3 112.5 50.2C113.5 56.1 108 61.8 107.1 67.7C106.2 73.6 110.2 80.5 107.2 85.7C104.2 90.9 96.4 91.8 92 96C87.6 100.2 86.2 108 80.5 110C74.8 112 68.5 107.2 62.5 107.2C56.5 107.2 50.2 112 44.5 110C38.8 108 37.4 100.2 33 96C28.6 91.8 20.8 90.9 17.8 85.7C14.8 80.5 18.8 73.6 17.9 67.7C17 61.8 11.5 56.1 12.5 50.2C13.5 44.3 21 41.2 24.2 36.2C27.4 31.2 26.8 23.4 31.3 19.6C35.8 15.8 43.3 18.2 49 16.3C54.5 14.5 54 8 60 8Z" fill="url(#verifiedGrad)"/>
+                                <path class="anim-check" d="M40 61L53.5 74.5L81 47" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Verified Bottom CTA -->
+                <button id="backToLoginBtn" type="button" onclick="closeForgotFlow()"
+                    class="hidden primary-cta w-full h-[52px] rounded-2xl text-white font-semibold text-[15px] mt-8">
+                    Back to log in
+                </button>
+            </div>
+
+            <!-- ==================== 4. SIGNED-IN WORKSPACE ==================== -->
+            <div id="dashboardView" class="hidden flex-1 flex-col justify-between bg-white px-7 py-10 text-center">
+                <div class="my-auto flex flex-col items-center gap-4 anim-in">
+                    <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-[#5b5bf6] flex items-center justify-center shadow-sm">
+                        <svg class="w-9 h-9" viewBox="0 0 36 36" fill="none">
+                            <path d="M18 7L29 26.5H23.2L18 17.2L12.8 26.5H7L18 7Z" fill="currentColor"/>
+                            <path d="M18 20.5L21.6 26.5H14.4L18 20.5Z" fill="#818cf8"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 id="dashUserName" class="text-2xl font-bold text-slate-900">Welcome to Shikhor!</h2>
+                        <p id="dashUserEmail" class="text-sm text-slate-500 mt-1">student@shikhor.app</p>
+                    </div>
+                    <div class="w-full rounded-2xl bg-slate-50 border border-slate-200/80 p-4 text-left space-y-1.5 mt-2">
+                        <div class="text-xs font-semibold text-[#5b5bf6]">Session Ready</div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            You are signed in on this browser. Ready to continue your BCS, Bank &amp; Job preparation.
+                        </p>
+                    </div>
+                    <div class="w-full space-y-2.5 pt-2">
+                        <button type="button" onclick="goToApp()"
+                            class="primary-cta w-full h-[50px] rounded-2xl text-white font-semibold text-[15px] flex items-center justify-center gap-2">
+                            <span>Start Practicing</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </button>
+                        <a href="/admin"
+                            class="w-full h-[46px] rounded-2xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-sm flex items-center justify-center transition-colors">
+                            Admin Panel
+                        </a>
+                    </div>
+                </div>
+                <button type="button" onclick="logoutDemo()"
+                    class="w-full h-[48px] mt-4 rounded-2xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold text-sm transition-colors">
+                    Log out
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FLOATING TOAST NOTIFICATION ==================== -->
+    <div id="toast" role="status" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl whitespace-nowrap"></div>
+
+    <script>
+        // =========================================================================
+        // 1. STATE, USERS, SESSION & HELPER UTILITIES
+        // =========================================================================
+        const DEMO_OTP = '090810';
+        const USERS_KEY = 'shikhor_demo_users_v1';
+        const SESSION_KEY = 'shikhor_session_v1';
+
+        let authMode = 'login';
+        let otpLocked = false;
+        let resendInterval = null;
+        let resendSeconds = 30;
+        let currentOtpEmail = 'student@shikhor.app';
+
+        function escHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[ch]));
+        }
+
+        function getSafeNextPath() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const next = params.get('next');
+                if (next && /^\/(?!\/)/.test(next)) return next;
+            } catch {
+                // Ignore malformed query strings
+            }
+            return '/';
+        }
+
+        function goToApp() {
+            window.location.href = getSafeNextPath();
+        }
+
+        function getSession() {
+            try {
+                const raw = localStorage.getItem(SESSION_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                if (parsed && typeof parsed.email === 'string' && typeof parsed.name === 'string') {
+                    return parsed;
+                }
+            } catch {
+                // Ignore storage errors
+            }
+            return null;
+        }
+
+        function saveSession(name, email) {
+            try {
+                localStorage.setItem(SESSION_KEY, JSON.stringify({
+                    name,
+                    email,
+                    loginAt: new Date().toISOString()
+                }));
+            } catch {
+                // Ignore storage quota errors
+            }
+        }
+
+        function clearSession() {
+            try {
+                localStorage.removeItem(SESSION_KEY);
+            } catch {
+                // Ignore storage errors
+            }
+        }
+
+        async function hashPassword(password, saltHex) {
+            const salt = saltHex || Array.from(crypto.getRandomValues(new Uint8Array(16)))
+                .map(b => b.toString(16).padStart(2, '0')).join('');
+            if (window.crypto && window.crypto.subtle) {
+                const data = new TextEncoder().encode(`${salt}:${password}`);
+                const digest = await window.crypto.subtle.digest('SHA-256', data);
+                const hashHex = Array.from(new Uint8Array(digest))
+                    .map(b => b.toString(16).padStart(2, '0')).join('');
+                return `${salt}:${hashHex}`;
+            }
+            return null;
+        }
+
+        async function verifyPassword(password, stored) {
+            if (typeof stored !== 'string') return false;
+            if (stored.includes(':')) {
+                const [salt, hashHex] = stored.split(':');
+                const computed = await hashPassword(password, salt);
+                return computed === `${salt}:${hashHex}`;
+            }
+            // Legacy plaintext fallback for previously saved demo records
+            return stored === password;
+        }
+
+        function getUsers() {
+            try {
+                const raw = localStorage.getItem(USERS_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveUser(user) {
+            try {
+                const users = getUsers().filter(u => u.email.toLowerCase() !== user.email.toLowerCase());
+                users.push(user);
+                localStorage.setItem(USERS_KEY, JSON.stringify(users));
+            } catch {
+                // Ignore storage quota errors in demo mode
+            }
+        }
+
+        function showToast(msg) {
+            const toastEl = document.getElementById('toast');
+            if (!toastEl) return;
+            toastEl.textContent = msg;
+            toastEl.classList.remove('hidden');
+            clearTimeout(window._shikhorToastTimer);
+            window._shikhorToastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2800);
+        }
+
+        function showNotice(msg, isError = true) {
+            const box = document.getElementById('authNotice');
+            box.textContent = msg;
+            box.className = `mb-4 px-3.5 py-2.5 rounded-xl text-xs font-semibold anim-in ${
+                isError
+                    ? 'bg-rose-50 text-rose-600 border border-rose-200'
+                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+            }`;
+        }
+        function hideNotice() {
+            document.getElementById('authNotice').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 2. SPLASH SCREEN & EXISTING SESSION RESTORE
+        // =========================================================================
+        function runSplashTransition() {
+            const existing = getSession();
+            if (existing) {
+                openDashboard(existing.name, existing.email, false);
+            }
+            const splash = document.getElementById('splashScreen');
+            if (!splash) return;
+            const delay = existing ? 550 : 1550;
+            setTimeout(() => {
+                splash.style.opacity = '0';
+                splash.style.transform = 'scale(1.06)';
+                setTimeout(() => splash.classList.add('hidden'), 480);
+            }, delay);
+        }
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', runSplashTransition);
+        } else {
+            runSplashTransition();
+        }
+
+        // =========================================================================
+        // 3. LOGIN <-> CREATE ACCOUNT MODE SWITCHING
+        // =========================================================================
+        function switchAuthMode(mode) {
+            authMode = mode;
+            hideNotice();
+
+            const header = document.getElementById('authHeader');
+            const brand = document.getElementById('headerBrand');
+            const backBtn = document.getElementById('signupBackBtn');
+            const title = document.getElementById('headerTitle');
+            const sub = document.getElementById('headerSubtitle');
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const bottomText = document.getElementById('bottomSwitchText');
+            const bottomBtn = document.getElementById('bottomSwitchBtn');
+            const textWrap = document.getElementById('headerTextWrap');
+
+            // Retrigger smooth text animation
+            textWrap.classList.remove('anim-in');
+            void textWrap.offsetWidth;
+            textWrap.classList.add('anim-in');
+
+            if (mode === 'signup') {
+                header.classList.remove('header-login');
+                header.classList.add('header-signup');
+                brand.classList.add('hidden');
+                backBtn.classList.remove('hidden');
+                backBtn.classList.add('flex');
+
+                title.innerHTML = 'Create<br>Something<br>New';
+                sub.classList.add('hidden');
+
+                loginForm.classList.add('hidden');
+                signupForm.classList.remove('hidden');
+                bottomText.textContent = 'Already have an account?';
+                bottomBtn.textContent = 'Log in';
+            } else {
+                header.classList.remove('header-signup');
+                header.classList.add('header-login');
+                brand.classList.remove('hidden');
+                backBtn.classList.add('hidden');
+                backBtn.classList.remove('flex');
+
+                title.textContent = 'Welcome Back';
+                sub.classList.remove('hidden');
+
+                signupForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                bottomText.textContent = 'New here?';
+                bottomBtn.textContent = 'Sign up';
+            }
+        }
+
+        function toggleAuthMode() {
+            switchAuthMode(authMode === 'login' ? 'signup' : 'login');
+        }
+
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.classList.toggle('text-[#5b5bf6]', show);
+        }
+
+        // =========================================================================
+        // 4. FORM SUBMISSIONS (LOGIN, SIGN UP & SOCIAL)
+        // =========================================================================
+        function setBtnLoading(btnId, loading, idleText) {
+            const btn = document.getElementById(btnId);
+            btn.disabled = loading;
+            btn.innerHTML = loading
+                ? `<span class="w-5 h-5 rounded-full border-2 border-white/30 border-t-white animate-spin"></span>`
+                : `<span>${idleText}</span>`;
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', e => {
+            e.preventDefault();
+            hideNotice();
+            const email = document.getElementById('loginEmail').value.trim();
+            const pass = document.getElementById('loginPassword').value;
+
+            if (!email || !email.includes('@')) return showNotice('Please enter a valid email address.');
+            if (pass.length < 4) return showNotice('Please enter your password (min 4 characters).');
+
+            setBtnLoading('loginSubmitBtn', true, 'Log in');
+            setTimeout(async () => {
+                try {
+                    const found = getUsers().find(u => u.email.toLowerCase() === email.toLowerCase());
+                    if (found) {
+                        const ok = await verifyPassword(pass, found.password);
+                        if (!ok) {
+                            setBtnLoading('loginSubmitBtn', false, 'Log in');
+                            return showNotice('Incorrect password for this account.');
+                        }
+                        if (typeof found.password === 'string' && !found.password.includes(':')) {
+                            const upgraded = await hashPassword(pass);
+                            if (upgraded) saveUser({ ...found, password: upgraded });
+                        }
+                    }
+                    setBtnLoading('loginSubmitBtn', false, 'Log in');
+                    const name = found ? found.name : email.split('@')[0];
+                    openDashboard(name, email, true);
+                    showToast('Signed in successfully!');
+                } catch {
+                    setBtnLoading('loginSubmitBtn', false, 'Log in');
+                    showNotice('Could not sign in right now. Please try again.');
+                }
+            }, 650);
+        });
+
+        document.getElementById('signupForm').addEventListener('submit', e => {
+            e.preventDefault();
+            hideNotice();
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const pass = document.getElementById('signupPassword').value;
+            const confirm = document.getElementById('signupConfirm').value;
+
+            if (!name) return showNotice('Please enter your full name.');
+            if (!email || !email.includes('@')) return showNotice('Please enter a valid email address.');
+            if (pass.length < 6) return showNotice('Password must be at least 6 characters.');
+            if (pass !== confirm) return showNotice('Passwords do not match.');
+
+            setBtnLoading('signupSubmitBtn', true, 'Create account');
+            setTimeout(async () => {
+                try {
+                    const hashed = await hashPassword(pass);
+                    if (!hashed) {
+                        setBtnLoading('signupSubmitBtn', false, 'Create account');
+                        return showNotice('Secure password hashing is unavailable in this browser.');
+                    }
+                    saveUser({ name, email, password: hashed });
+                    setBtnLoading('signupSubmitBtn', false, 'Create account');
+                    openDashboard(name, email, true);
+                    showToast('Account created successfully!');
+                } catch {
+                    setBtnLoading('signupSubmitBtn', false, 'Create account');
+                    showNotice('Could not create account. Please try again.');
+                }
+            }, 700);
+        });
+
+        function handleSocial(provider) {
+            showToast(`${provider} sign-in requires OAuth setup — please use email.`);
+        }
+
+        function openDashboard(name, email, persist = true) {
+            if (persist) saveSession(name, email);
+            document.getElementById('authView').classList.add('hidden');
+            document.getElementById('otpView').classList.add('hidden');
+            document.getElementById('dashUserName').textContent = `Welcome to Shikhor, ${name}!`;
+            document.getElementById('dashUserEmail').textContent = email;
+            const dash = document.getElementById('dashboardView');
+            dash.classList.remove('hidden');
+            dash.classList.add('flex');
+        }
+
+        function logoutDemo() {
+            clearSession();
+            const dash = document.getElementById('dashboardView');
+            dash.classList.add('hidden');
+            dash.classList.remove('flex');
+            document.getElementById('authView').classList.remove('hidden');
+            switchAuthMode('login');
+            showToast('Logged out.');
+        }
+
+        // =========================================================================
+        // 5. FORGOT PASSWORD & 6-DIGIT OTP VERIFICATION FLOW
+        // =========================================================================
+        const otpBoxes = [...document.querySelectorAll('.otp-box')];
+
+        function openForgotFlow() {
+            const typedEmail = document.getElementById('loginEmail').value.trim();
+            currentOtpEmail = typedEmail && typedEmail.includes('@') ? typedEmail : 'student@shikhor.app';
+
+            document.getElementById('authView').classList.add('hidden');
+            const otpView = document.getElementById('otpView');
+            otpView.classList.remove('hidden');
+            otpView.classList.add('flex');
+
+            resetOtpUI(false);
+            startResendTimer();
+            setTimeout(() => otpBoxes[0].focus(), 220);
+        }
+
+        function closeForgotFlow() {
+            clearInterval(resendInterval);
+            const otpView = document.getElementById('otpView');
+            otpView.classList.add('hidden');
+            otpView.classList.remove('flex');
+            document.getElementById('authView').classList.remove('hidden');
+        }
+
+        function resetOtpUI(isError = false) {
+            otpLocked = false;
+            document.getElementById('otpEnvelope').classList.remove('hidden');
+            document.getElementById('otpInputStage').classList.remove('hidden');
+            document.getElementById('otpCheckingStage').classList.add('hidden');
+            document.getElementById('otpVerifiedStage').classList.add('hidden');
+            document.getElementById('backToLoginBtn').classList.add('hidden');
+
+            const title = document.getElementById('otpTitle');
+            const sub = document.getElementById('otpSub');
+            const row = document.getElementById('otpBoxRow');
+
+            if (isError) {
+                title.textContent = "Let's try again";
+                sub.innerHTML = `<span class="text-rose-500 font-medium">That code isn't right.</span>`;
+                row.classList.remove('anim-shake');
+                void row.offsetWidth;
+                row.classList.add('anim-shake');
+                otpBoxes.forEach(b => {
+                    b.classList.remove('border-slate-200');
+                    b.classList.add('border-rose-400', 'text-rose-600');
+                });
+            } else {
+                title.textContent = 'Check your email';
+                sub.innerHTML = `Enter the code sent to <br><strong id="otpEmailDisplay" class="text-slate-700 font-semibold">${escHtml(currentOtpEmail)}</strong>`;
+                otpBoxes.forEach(b => {
+                    b.value = '';
+                    b.classList.remove('border-rose-400', 'text-rose-600');
+                    b.classList.add('border-slate-200');
+                });
+            }
+        }
+
+        function startResendTimer() {
+            clearInterval(resendInterval);
+            resendSeconds = 30;
+            const btn = document.getElementById('resendBtn');
+            btn.disabled = true;
+            btn.innerHTML = `Resend code in <span id="resendTimer">${resendSeconds}</span>s`;
+            resendInterval = setInterval(() => {
+                resendSeconds--;
+                const sp = document.getElementById('resendTimer');
+                if (sp) sp.textContent = resendSeconds;
+                if (resendSeconds <= 0) {
+                    clearInterval(resendInterval);
+                    btn.disabled = false;
+                    btn.textContent = 'Resend code';
+                }
+            }, 1000);
+        }
+
+        function resendOtp() {
+            showToast('New verification code sent! (090810)');
+            resetOtpUI(false);
+            startResendTimer();
+            otpBoxes[0].focus();
+        }
+
+        function fillDemoOtp() {
+            if (otpLocked) return;
+            DEMO_OTP.split('').forEach((digit, idx) => {
+                if (otpBoxes[idx]) otpBoxes[idx].value = digit;
+            });
+            verifyOtpCode(DEMO_OTP);
+        }
+
+        function verifyOtpCode(code) {
+            otpLocked = true;
+            document.getElementById('otpInputStage').classList.add('hidden');
+            document.getElementById('otpCheckingStage').classList.remove('hidden');
+            document.getElementById('otpTitle').textContent = 'Checking your code';
+            document.getElementById('otpSub').textContent = '';
+
+            setTimeout(() => {
+                if (code === DEMO_OTP) {
+                    document.getElementById('otpCheckingStage').classList.add('hidden');
+                    document.getElementById('otpVerifiedStage').classList.remove('hidden');
+                    document.getElementById('otpTitle').textContent = "You're verified";
+                    document.getElementById('otpSub').textContent = 'Your email is confirmed.';
+                    document.getElementById('backToLoginBtn').classList.remove('hidden');
+                } else {
+                    resetOtpUI(true);
+                    otpBoxes[5].focus();
+                }
+            }, 1250);
+        }
+
+        // OTP Input Keyboard & Paste Handling
+        otpBoxes.forEach((box, idx) => {
+            box.addEventListener('focus', () => box.select());
+
+            box.addEventListener('input', e => {
+                if (otpLocked) return;
+                // Clear error border on edit
+                otpBoxes.forEach(b => {
+                    b.classList.remove('border-rose-400', 'text-rose-600');
+                    b.classList.add('border-slate-200');
+                });
+                const val = e.target.value.replace(/\D/g, '');
+                e.target.value = val ? val[val.length - 1] : '';
+
+                if (e.target.value && idx < otpBoxes.length - 1) {
+                    otpBoxes[idx + 1].focus();
+                }
+
+                const fullCode = otpBoxes.map(b => b.value).join('');
+                if (fullCode.length === 6) {
+                    verifyOtpCode(fullCode);
+                }
+            });
+
+            box.addEventListener('keydown', e => {
+                if (otpLocked) return;
+                if (e.key === 'Backspace' && !box.value && idx > 0) {
+                    otpBoxes[idx - 1].value = '';
+                    otpBoxes[idx - 1].focus();
+                }
+            });
+
+            box.addEventListener('paste', e => {
+                e.preventDefault();
+                if (otpLocked) return;
+                const pasted = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+                pasted.split('').forEach((ch, i) => {
+                    if (otpBoxes[i]) otpBoxes[i].value = ch;
+                });
+                if (pasted.length === 6) verifyOtpCode(pasted);
+                else if (otpBoxes[pasted.length]) otpBoxes[pasted.length].focus();
+            });
+        });
+    </script>
+</body>
+</html>
