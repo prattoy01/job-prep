@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>চাকরি প্রস্তুতি — সরকারি ও ব্যাংক জব</title>
+    <!-- Google Fonts: Hind Siliguri & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Hind Siliguri', 'Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Hind Siliguri', 'Inter', system-ui, sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .blur-mask { filter: blur(6px); user-select: none; transition: filter 0.2s ease; }
+        .blur-mask.revealed { filter: blur(0); user-select: auto; }
+    </style>
+</head>
+<body class="bg-[#F8FAF9] text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen transition-colors duration-200 overflow-x-hidden">
+
+    <!-- ==================== STICKY TOP NAVBAR ==================== -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-zinc-950/85 backdrop-blur-lg border-b border-zinc-200/80 dark:border-zinc-800/80">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <!-- Brand -->
+            <button type="button" onclick="go('home')" class="flex items-center gap-2.5 text-left group shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm group-hover:bg-emerald-700 transition-colors">
+                    চ
+                </div>
+                <div class="leading-tight">
+                    <div class="font-bold text-base text-zinc-900 dark:text-white">চাকরি প্রস্তুতি</div>
+                    <div class="text-[11px] text-zinc-500 dark:text-zinc-400">সরকারি ও ব্যাংক জব</div>
+                </div>
+            </button>
+
+            <!-- Desktop Center Pill Navigation -->
+            <nav id="desktopNav" class="hidden md:flex items-center gap-1 bg-zinc-100/90 dark:bg-zinc-900 p-1 rounded-2xl border border-zinc-200/70 dark:border-zinc-800"></nav>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-2 shrink-0">
+                <div id="headerStreak" class="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-800/50 text-amber-700 dark:text-amber-300 text-xs font-bold">
+                    🔥 <span>0 দিন</span>
+                </div>
+                <button type="button" onclick="toggleTheme()" aria-label="থিম পরিবর্তন"
+                    class="w-9 h-9 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-200/70 dark:border-zinc-800 flex items-center justify-center text-sm transition-colors">
+                    <span id="themeIcon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main id="app" class="max-w-5xl mx-auto px-4 sm:px-6 py-6 pb-24 md:pb-12"></main>
+
+    <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+    <nav id="mobileNav" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-lg border-t border-zinc-200 dark:border-zinc-800 px-2 py-1.5 flex items-center justify-around gap-1"></nav>
+
+    <!-- ==================== CUSTOM CONFIRM MODAL ==================== -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-zinc-950/55 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <h3 id="confirmTitle" class="text-base font-bold text-zinc-900 dark:text-white">নিশ্চিত করুন</h3>
+            <p id="confirmMessage" class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed"></p>
+            <div class="flex items-center justify-end gap-2 pt-1">
+                <button id="confirmCancel" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">বাতিল</button>
+                <button id="confirmOk" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">হ্যাঁ, নিশ্চিত</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST ==================== -->
+    <div id="toast" class="hidden fixed bottom-20 md:bottom-6 right-5 z-50 px-4 py-2.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold shadow-xl"></div>
+
+    <!-- ==================== EMBEDDED QUESTIONS DATA ==================== -->
+    <script type="application/json" id="data">[{"s":"English","t":"Spelling","q":"Of the following, which word cannot be spelled from 'ADMINISTRATION'?","o":["Station","Tradition","Ration","Minister"],"a":3,"e":"প্রথম তিনটি বানানে (Station, Tradition, Ration) যে অক্ষরগুলো আছে তার সবগুলোই ADMINISTRATION বানানে আছে, কিন্তু Minister বানানে 'e' আছে যা ADMINISTRATION বানানে নেই।","x":"RU (লোকপ্রশাসন) 08-09, JU (লোকপ্রশাসন) 09-10"},{"s":"English","t":"Spelling","q":"Choose the correct spelling.","o":["Aigiance","Alegiance","Allegiance","Aligeance"],"a":2,"e":"Allegiance (আনুগত্য, বশ্যতা)","x":"BSMRSTU (F) 15-16"},{"s":"English","t":"Spelling","q":"Choose the correct spelling.","o":["Aukward","Awkword","Akward","Awkward"],"a":3,"e":"Awkward (বিব্রত, বেমানান)","x":"NBR সহকারী রাজস্ব কর্মকর্তা-১৫"},{"s":"English","t":"Spelling","q":"Choose the correct spelling.","o":["Admissible","Admisable","Admisible","Addmissible"],"a":0,"e":"Admissible ((আদালতে) গ্রহণযোগ্য)","x":"BSMRSTU (F) 15-16"},{"s":"English","t":"Spelling","q":"Which one is correctly spelled?","o":["Awfull","Awafull","Aweful","Awful","Awoeful"],"a":3,"e":"Awful (ভয়ংকর, ভীষণ)","x":"CU (E) 09-10, CU (I) 16-17"},{"s":"English","t":"Spelling","q":"The correct spelling is","o":["adolescence","adolessence","adoloscence","Adolesense"],"a":0,"e":"Adolescence (নবযৌবন, বয়ঃসন্ধি)","x":"RU (A-জোড়) 15-16, BSMRSTU (E) 15-16, RU (A1) 18-19"},{"s":"English","t":"Spelling","q":"Choose the correctly spelt word.","o":["acommodate","accomodate","acomodate","accommodate"],"a":3,"e":"Accommodate (আবাসিত করা) — double c, double m।","x":"জনতা ব্যাংক লি. এক্সিকিউটিভ অফিসার-১৭"},{"s":"English","t":"Spelling","q":"The proper spelling is – (ও:টোনোমাচ্-স্বায়ত্তশাসিত)","o":["Autonomouse","Autonomous","Autonomes","Autonomus"],"a":1,"e":"Autonomous (স্বায়ত্তশাসিত)","x":"BSMRSTU (E) 15-16"},{"s":"English","t":"Spelling","q":"Choose the correct spelling. (অ্যাবারিজিনিজ- আদিবাসী)","o":["abborigines","aboriginnes","aborigines","aboregenes"],"a":2,"e":"Aborigines (আদিবাসী)","x":"JnU (D) 15-16"},{"s":"English","t":"Spelling","q":"Which is the correct spelling?","o":["Approvel","Approval","Aproval","Aprovel"],"a":1,"e":"Approval (অনুমোদন)","x":"JnU (D) 12-13, SESIP সহকারী থানা মাধ্যমিক শিক্ষা কর্মকর্তা-১৫"},{"s":"English","t":"Spelling","q":"Choose the correctly spelt word.","o":["acquaintence","acquantance","acquentence","acquaintance"],"a":3,"e":"Acquaintance (প্রত্যক্ষ পরিচিতি)","x":"প্রাথমিক সহকারী শিক্ষক-১০, JU (H) 13-14, ১২তম প্রভাষক নিবন্ধন-১৫, RU (E-বিজোড়) 16-17, JU (F) 17-18, জনতা ব্যাংক লি. এক্সিকিউটিভ অফিসার-১৭, BPI সহকারী পরিচালক-২০"},{"s":"English","t":"Spelling","q":"Choose the correctly spelt words: (অ্যাসাইলাম- আশ্রয়, নিরাপত্তা, পাগলা গারদ)","o":["assylum","assylam","asylum","asylam"],"a":2,"e":"Asylum (আশ্রয়, নিরাপত্তা, পাগলা গারদ)","x":"RU (E-জোড়) 14-15"},{"s":"English","t":"Spelling","q":"Select the correctly spelt word:","o":["Ascesment","Assesment","Asessment","Assessment"],"a":3,"e":"Assessment (মূল্য নির্ধারণ)","x":"প্রাথমিক সহ: শিক্ষক-১০, JU (H) 11-12, প্রাক-প্রাথমিক সহ: শিক্ষক (ডেলটা)-১৪"},{"s":"English","t":"Spelling","q":"Select the correctly spelt word:","o":["Arbitariness","Arbitrariness","Arbitrainess","Arbritariness","Arbitrarines"],"a":1,"e":"Arbitrariness (স্বেচ্ছাচারিতা)","x":"Junior Officer (Pubali Bank) 12"},{"s":"English","t":"Spelling","q":"কোনটি শুদ্ধ বানান?","o":["Addultration","Adultration","Adulteration","Addulteration"],"a":2,"e":"Adulteration (ভেজাল, অপমিশ্রণ)","x":"প্রাথমিক প্রধান শিক্ষক-০৯, প্রাক-প্রাথমিক সহকারী শিক্ষক (পদ্মা)-১৩, মাধ্যমিক ও উচ্চ শিক্ষা অধিদপ্তরের প্রদর্শক-২১"},{"s":"English","t":"Spelling","q":"Select the word having correct spelling.","o":["Awereness","Awareness","Awarness","Awarenes"],"a":1,"e":"Awareness (সচেতনতা)","x":"Exim Bank-04"},{"s":"English","t":"Spelling","q":"Choose the correct spelling. (আমেচার/অ্যামেচার-শৌখিন, অপেশাদার)","o":["Amature","Ammateur","Amateur","Amaateur"],"a":2,"e":"Amateur (শৌখিন, অপেশাদার)","x":"RU (বাণিজ্য) 05-06"},{"s":"English","t":"Spelling","q":"Which one is correct?","o":["Allingment","Aligment","Alignment","Alingment"],"a":2,"e":"Alignment (শ্রেণিবদ্ধকরণ)","x":"JU 09-10"},{"s":"English","t":"Spelling","q":"No spelling error occurs in-","o":["anonimus","anonimous","anonymus","anonymous"],"a":3,"e":"Anonymous (নামহীন, বেনামী)","x":"NU (বিজ্ঞান) 10-11"},{"s":"English","t":"Spelling","q":"Choose the correct spelling-","o":["Abattoir","Abatoir","Abottoire","Abattoier"],"a":0,"e":"Abattoir (কসাইখানা)","x":"IU (B) 10-11, IU (G) 16-17"},{"s":"English","t":"Spelling","q":"The correct spelling is-","o":["Aborence","Abhorence","Abborrence","Abhorrence"],"a":3,"e":"Abhorrence (তীব্র ঘৃণা)","x":"প্রযোজক বিটিভি (গ্রেড ২)-০৬"},{"s":"English","t":"Spelling","q":"Which is the correct spelling?","o":["Aquarium","Aquirium","Aquerium","Aqurium"],"a":0,"e":"Aquarium (কাঁচের মৎস্যাধার)","x":"RU (সমাজকর্ম) 06-07"},{"s":"English","t":"Spelling","q":"The correct spelling is –","o":["asurance","assurance","asuarance","assuarance"],"a":1,"e":"Assurance (নিশ্চয়তা, আশ্বাস)","x":"সহকারী কৃষি কর্মকর্তা-১৬, DU (B) 07-08, DU (B) 19-20"},{"s":"English","t":"Spelling","q":"Correct spelling is –","o":["antidluvian","antedeluvian","antediluvian","antideluvian"],"a":2,"e":"Antediluvian (আদিম, অতিপ্রাচীন)","x":"DU 07-08"},{"s":"English","t":"Spelling","q":"Which one is correctly spelt word? (অ্যানাইলেশন, পূর্ণধ্বংস)","o":["anihelation","annihllation","annihilation","anihilation"],"a":2,"e":"Annihilation (সম্পূর্ণ ধ্বংস, পুরো বিনাশ)","x":"IU (B) 16-17"},{"s":"English","t":"Spelling","q":"Select the correct word.","o":["Accommodation","Acommodation","Accomodation","Accommodetion"],"a":0,"e":"Accommodation (বাসস্থান) — double c, double m।","x":"JnU (D) 13-14, IU (B) 14-15, RU (E) 11-12, RU (A) 19-20, DU চ 19-20, প্রতিরক্ষা মন্ত্রণালয়ের সিভিলিয়ান স্টাফ অফিসার-১৬"},{"s":"English","t":"Spelling","q":"Choose the correct spelling.","o":["Aesthettics","Aesthttics","Asthettics","Aesthetics"],"a":3,"e":"Aesthetics (নন্দনতত্ত্ব)","x":"BSMRSTU (G) 15-16"},{"s":"English","t":"Spelling","q":"Choose the correctly spelt word:","o":["Accilerate","Accelerate","Accelerrate","Accilarate"],"a":1,"e":"Accelerate (ত্বরান্বিত করা, গতিবৃদ্ধি করা)","x":"31st BCS, প্রাক-প্রাথমিক সহকারী শিক্ষক (আলফা)-১৪, DU (C) 18-19"},{"s":"English","t":"Spelling","q":"কোন বানানটি শুদ্ধ?","o":["Aniversary","Anniverssary","Anniversary","Aniverrsary"],"a":2,"e":"Anniversary (বার্ষিকী)","x":"বাংলাদেশ ডাক বিভাগের পোস্টম্যান-২০"},{"s":"English","t":"Spelling","q":"What is the correct spelling?","o":["Acknowledgement","Acknowladgement","Acknowlegement","Acknowledgament"],"a":0,"e":"Acknowledgement (প্রাপ্তিস্বীকার)","x":"প্রাথমিক প্রধান শিক্ষক-৯৩, প্রাণী সম্পদ অধিদপ্তরের ভিএফএ/কম্পাউন্ডার-২০"},{"s":"English","t":"Spelling","q":"Choose the correct spelling.","o":["apprihend","apprihand","apprehend","apprehand"],"a":2,"e":"Apprehend (উপলব্ধি করা, গ্রেফতার করা)","x":"খাদ্য পরিদর্শক/উপ-খাদ্য পরিদর্শক-০৯"},{"s":"English","t":"Spelling","q":"Choose the correct one. (অ্যাজমা- হাঁপানি, শ্বাসকষ্ট)","o":["asthma","azthma","aesthma","agethma"],"a":0,"e":"Asthma (হাঁপানি রোগ)","x":"RU 07-08, RU 10-11"},{"s":"English","t":"Spelling","q":"Choose the correct spelling.","o":["ascertain","assertain","asertain","asartain"],"a":0,"e":"Ascertain (নিশ্চিত করা)","x":"27th BCS, সহকারী আবহাওয়াবিদ-০০, DU (A) 01-02, DU (D) 03-04, NU (মানবিক) 11-12, RU (ফোকলোর) 09-10, RU (B-Law) 12-13, IU (G) 11-12, JU (C-1) 13-14, প্রাথমিক সহকারী শিক্ষক (৩য় পর্যায়)-১৯"},{"s":"English","t":"Spelling","q":"Select the correct spelling.","o":["Archiology","Archaeology","Archeaology","Archealogy"],"a":1,"e":"Archaeology (প্রত্নতত্ত্ব)","x":"JU (E) 17-18"},{"s":"English","t":"Spelling","q":"Choose the correct spelling.","o":["anouncement","asassination","aggresive","annihilate"],"a":3,"e":"Annihilate (সম্পূর্ণরূপে ধ্বংস করা)","x":"NU 03-04"},{"s":"English","t":"Spelling","q":"Choose the correct spelling.","o":["apropriate","appropriet","appropriate","appropreate"],"a":2,"e":"Appropriate (সঠিক)","x":"উপ-খাদ্য পরিদর্শক-০৯, সাউথইস্ট ব্যাংক-০৯, সাউথইস্ট ব্যাংক-১১, সোনালী ব্যাংক-১০, IU (G) 16-17"},{"s":"English","t":"Spelling","q":"Choose the correct spelling.","o":["authoratative","authoritative","autheritative","athoratative"],"a":1,"e":"Authoritative (কর্তৃত্বপূর্ণ, নির্ভরযোগ্য)","x":"খাদ্য পরিদর্শক/উপ-খাদ্য পরিদর্শক-০৯, Eastern Bank-05, 44th BCS"},{"s":"English","t":"Spelling","q":"কোনটি শুদ্ধ বানান?","o":["Aleviation","Alleviation","Alliviation","Aliviation"],"a":1,"e":"Alleviation (উপশম, লাঘব)","x":"প্রাথমিক সহকারী শিক্ষক-১০"},{"s":"English","t":"Spelling","q":"কোনটি শুদ্ধ বানান?","o":["Acheivement","Acheivment","Achievement","Achevement"],"a":2,"e":"Achievement (অর্জন, সিদ্ধিলাভ, কৃতিত্ব)","x":"প্রাথমিক সহকারী শিক্ষক (সুরমা)-১২, প্রাথমিক সহকারী শিক্ষক (বুড়িগঙ্গা)-১৮, IU (G) 16-17, CAAB এর এয়ারপোর্ট লিডার-২৪"},{"s":"English","t":"Spelling","q":"কোনটি শুদ্ধ বানান?","o":["Asignment","Asignement","Assignment","Assignement"],"a":2,"e":"Assignment (নির্ধারিত কাজ, বরাদ্দ)","x":"প্রাথমিক সহকারী শিক্ষক-১০, সাউথইস্ট ব্যাংক-১২"},{"s":"English","t":"Spelling","q":"Which one is the correct spelling?","o":["Asassination","Assasination","Assassination","Asasination"],"a":2,"e":"Assassination (গুপ্তহত্যা)","x":"CU (E) 07-08, RU (অর্থনীতি) 09-10, RU (E-odd) 12-13, IU (G) 12-13, সমাজসেবা অধিদপ্তরের ফিল্ড সুপারভাইজার-১৮"},{"s":"English","t":"Spelling","q":"Choose the correct spelling.","o":["Accessories","Accssories","Accesories","Accesiories"],"a":0,"e":"Accessories (সহায়ক বস্তুসমূহ)","x":"DU (A) 08-09, স্বাস্থ্য ও পরিবারকল্যাণ মন্ত্রণালয়ের হেলথ কেয়ার প্রোভাইডার-১৮"},{"s":"English","t":"Spelling","q":"কোনটি শুদ্ধ বানান?","o":["Agreable","Agreeable","Agreeabel","Agreabel"],"a":1,"e":"Agreeable (সম্মত, মনোরম)","x":"প্রাথমিক সহকারী শিক্ষক-১০, প্রাথমিক সহকারী শিক্ষক (সুরমা)-১২"},{"s":"বাংলা","t":"সাহিত্য","q":"বাংলাদেশের জাতীয় কবি কে?","o":["জসীমউদ্দীন","কাজী নজরুল ইসলাম","রবীন্দ্রনাথ ঠাকুর","জীবনানন্দ দাশ"],"a":1,"e":"কাজী নজরুল ইসলাম বাংলাদেশের জাতীয় কবি।","x":"নমুনা"},{"s":"বাংলা","t":"সাহিত্য","q":"'গীতাঞ্জলি' কার লেখা?","o":["রবীন্দ্রনাথ ঠাকুর","কাজী নজরুল ইসলাম","মাইকেল মধুসূদন দত্ত","বঙ্কিমচন্দ্র"],"a":0,"e":"১৯১৩ সালে গীতাঞ্জলির জন্য রবীন্দ্রনাথ ঠাকুর নোবেল পুরস্কার লাভ করেন।","x":"নমুনা"},{"s":"English","t":"Vocabulary","q":"Synonym of 'Abundant' is","o":["Scarce","Plentiful","Tiny","Rare"],"a":1,"e":"Abundant অর্থ প্রচুর; এর সমার্থক শব্দ Plentiful।","x":"নমুনা"},{"s":"গণিত","t":"শতকরা","q":"২০০ এর ১৫% কত?","o":["১৫","২০","৩০","৩৫"],"a":2,"e":"২০০ × ১৫ ÷ ১০০ = ৩০","x":"নমুনা"},{"s":"গণিত","t":"বীজগণিত","q":"২x + ৫ = ১৫ হলে x = ?","o":["৪","৫","৬","১০"],"a":1,"e":"২x = ১০, তাই x = ৫","x":"নমুনা"},{"s":"সাধারণ জ্ঞান","t":"বাংলাদেশ","q":"বাংলাদেশের স্বাধীনতা দিবস কবে?","o":["২১ ফেব্রুয়ারি","২৬ মার্চ","১৪ এপ্রিল","১৬ ডিসেম্বর"],"a":1,"e":"","x":"নমুনা"},{"s":"সাধারণ জ্ঞান","t":"বাংলাদেশ","q":"বাংলাদেশের জাতীয় ফুল কোনটি?","o":["গোলাপ","পদ্ম","শাপলা","বেলি"],"a":2,"e":"","x":"নমুনা"},{"s":"বিজ্ঞান","t":"সাধারণ বিজ্ঞান","q":"পানির রাসায়নিক সংকেত কোনটি?","o":["CO2","H2O","O2","NaCl"],"a":1,"e":"","x":"নমুনা"},{"s":"ICT","t":"কম্পিউটার","q":"১ বাইট = কত বিট?","o":["৪","৮","১৬","৩২"],"a":1,"e":"","x":"নমুনা"}]</script>
+
+    <!-- ==================== EMBEDDED TOPIC NOTES DATA ==================== -->
+    <script type="application/json" id="notesData">{"English|Vocabulary":[{"title":"Abundant (প্রচুর)","desc":"Synonym: Plentiful, Ample, Copious • Antonym: Scarce, Rare, Meager"},{"title":"শব্দ মনে রাখার কৌশল","desc":"Root word, Prefix ও Suffix মিলিয়ে পড়লে একটি শব্দ থেকে ৫-৬টি নতুন শব্দ সহজে মনে থাকে।"}],"বাংলা|সাহিত্য":[{"title":"কাজী নজরুল ইসলাম (১৮৯৯–১৯৭৬)","desc":"বাংলাদেশের জাতীয় কবি ও বিদ্রোহী কবি। উল্লেখযোগ্য কাব্য: অগ্নিবীণা, বিষের বাঁশি, সাম্যবাদী।"},{"title":"রবীন্দ্রনাথ ঠাকুর (১৮৬১–১৯৪১)","desc":"১৯১৩ সালে গীতাঞ্জলি (Song Offerings) কাব্যের জন্য এশিয়ার প্রথম নোবেল পুরস্কার লাভ করেন।"}],"গণিত|শতকরা":[{"title":"মৌলিক সূত্র","desc":"কোনো সংখ্যার x% = (সংখ্যা × x) ÷ ১০০। যেমন: ২০০ এর ১৫% = (২০০ × ১৫) ÷ ১০০ = ৩০।"},{"title":"শর্টকাট টিপস","desc":"১০% বের করতে সংখ্যাটির শেষ থেকে এক ঘর আগে দশমিক বসান; ৫% হলো ১০% এর অর্ধেক।"}],"গণিত|বীজগণিত":[{"title":"সরল সমীকরণ সমাধান","desc":"পক্ষান্তর করলে চিহ্ন বদলায় (+ হলে -, × হলে ÷)। যেমন: ২x + ৫ = ১৫ ⇒ ২x = ১০ ⇒ x = ৫।"}],"সাধারণ জ্ঞান|বাংলাদেশ":[{"title":"জাতীয় দিবসসমূহ","desc":"শহীদ দিবস: ২১ ফেব্রুয়ারি • স্বাধীনতা দিবস: ২৬ মার্চ • বিজয় দিবস: ১৬ ডিসেম্বর।"},{"title":"জাতীয় প্রতীকসমূহ","desc":"জাতীয় ফুল: সাদা শাপলা • জাতীয় ফল: কাঁঠাল • জাতীয় পাখি: দোয়েল • জাতীয় মাছ: ইলিশ।"}],"বিজ্ঞান|সাধারণ বিজ্ঞান":[{"title":"গুরুত্বপূর্ণ রাসায়নিক সংকেত","desc":"পানি: H₂O • কার্বন ডাই-অক্সাইড: CO₂ • খাবার লবণ: NaCl • অক্সিজেন: O₂।"}],"ICT|কম্পিউটার":[{"title":"মেমোরি একক","desc":"৪ বিট = ১ নিবল • ৮ বিট = ১ বাইট • ১০২৪ বাইট = ১ কিলোবাইট (KB) • ১০২৪ KB = ১ মেগাবাইট (MB)।"}]}</script>
+
+    <!-- ==================== EMBEDDED SPELLING WORDS DATA ==================== -->
+    <script type="application/json" id="wordsData">[{"id":1,"word":"Abattoir","pron":"অ্যাবোঠোয়া","meaning":"কসাইখানা"},{"id":2,"word":"Abbreviate","pron":"","meaning":"শব্দ সংক্ষিপ্ত করা"},{"id":3,"word":"Abbreviation","pron":"","meaning":"শব্দ সংক্ষেপণ"},{"id":4,"word":"Aberrance","pron":"","meaning":"বিপথে গমন"},{"id":5,"word":"Abhorrence","pron":"","meaning":"তীব্র ঘৃণা"},{"id":6,"word":"Abundance","pron":"","meaning":"প্রাচুর্য"},{"id":7,"word":"Accommodate","pron":"","meaning":"আবাসিত করা"},{"id":8,"word":"Accommodation","pron":"","meaning":"বাসস্থান"},{"id":9,"word":"Acceleration","pron":"","meaning":"বেগ বৃদ্ধি, ত্বরণ, ত্বরয়ণ"},{"id":10,"word":"Accelerate","pron":"অ্যাকসেলারেট","meaning":"ত্বরান্বিত করা, গতিবৃদ্ধি করা"},{"id":11,"word":"Acceptance","pron":"","meaning":"গ্রহণ, সম্মতি প্রদান"},{"id":12,"word":"Accessory/Accessary","pron":"","meaning":"অতিরিক্ত","variants":["Accessory","Accessary"]},{"id":13,"word":"Accessories","pron":"","meaning":"সহায়ক বস্তুসমূহ"},{"id":14,"word":"Accession","pron":"","meaning":"বৃদ্ধি বা যোগ"},{"id":15,"word":"Accomplish","pron":"","meaning":"সম্পাদন করা"},{"id":16,"word":"Accomplishment","pron":"","meaning":"সম্পাদন"},{"id":17,"word":"Accuracy","pron":"","meaning":"সঠিকতা, যথার্থতা"},{"id":18,"word":"Accurate","pron":"","meaning":"সঠিক, যথার্থ"},{"id":19,"word":"Accompany","pron":"","meaning":"সহচর্য দেয়া, সঙ্গী হওয়া"},{"id":20,"word":"Accordance","pron":"","meaning":"মিল"},{"id":21,"word":"Accrescence","pron":"","meaning":"ক্রমিক বৃদ্ধি"},{"id":22,"word":"Accumulate","pron":"","meaning":"জড়ো করা, পুঞ্জীভূত করা"},{"id":23,"word":"Accumulation","pron":"","meaning":"জড়ো করা, সংগ্রহ"},{"id":24,"word":"Accustom","pron":"","meaning":"অভ্যস্ত করা"},{"id":25,"word":"Achievement","pron":"","meaning":"অর্জন, সিদ্ধিলাভ, কৃতিত্ব"},{"id":26,"word":"Acknowledgement","pron":"","meaning":"প্রাপ্তিস্বীকার","variants":["Acknowledgement","Acknowledgment"]},{"id":27,"word":"Acquaintance","pron":"","meaning":"প্রত্যক্ষ পরিচিতি"},{"id":28,"word":"Acquiescence","pron":"","meaning":"মৌন সম্মতি"},{"id":29,"word":"Acquire","pron":"","meaning":"অর্জন করা"},{"id":30,"word":"Acquittance","pron":"","meaning":"ঋণ পরিশোধ"},{"id":31,"word":"Acquittal","pron":"","meaning":"খালাস, মুক্তি"},{"id":32,"word":"Across","pron":"","meaning":"আড়াআড়িভাবে"},{"id":33,"word":"Allergy","pron":"অ্যালারজি","meaning":"বিরাগ, বিতৃষ্ণা"},{"id":34,"word":"Allegation","pron":"","meaning":"দোষারোপ"},{"id":35,"word":"Allegiance","pron":"","meaning":"আনুগত্য, বশ্যতা"},{"id":36,"word":"Alleviation","pron":"অ্যালিভিয়েশন","meaning":"উপশম, লাঘব"},{"id":37,"word":"Alliance","pron":"অ্যালায়েন্স","meaning":"রাষ্ট্রসংঘ, মৈত্রী, জোট"},{"id":38,"word":"Alliteration","pron":"","meaning":"ব্যঞ্জনবর্ণের পুনরাবৃত্তি"},{"id":39,"word":"Allocation","pron":"","meaning":"বিভাজন, বণ্টন"},{"id":40,"word":"Allottee","pron":"","meaning":"অংশপ্রাপক"},{"id":41,"word":"Allowance","pron":"","meaning":"ভাতা, ছাড়, ডিসকাউন্ট"},{"id":42,"word":"Alternation","pron":"","meaning":"পালাক্রমে সংগঠন"},{"id":43,"word":"Allurement","pron":"","meaning":"প্রলোভন, সংলোভন"},{"id":44,"word":"Allusion","pron":"","meaning":"পরোক্ষভাবে উল্লেখ"},{"id":45,"word":"Altogether","pron":"","meaning":"সম্পূর্ণভাবে, সর্বতোভাবে"},{"id":46,"word":"Aluminium","pron":"","meaning":"এলুমিনিয়াম","variants":["Aluminium","Aluminum"]},{"id":47,"word":"Ambassador","pron":"অ্যামবাসেডা","meaning":"রাষ্ট্রদূত"},{"id":48,"word":"Amelioration","pron":"","meaning":"অপেক্ষাকৃত উন্নতিবিধান"},{"id":49,"word":"Ancillary","pron":"","meaning":"আনুষঙ্গিক, সহায়ক"},{"id":50,"word":"Annihilate","pron":"অ্যানাইলেইট","meaning":"সম্পূর্ণরূপে ধ্বংস করা"},{"id":51,"word":"Annihilation","pron":"","meaning":"সম্পূর্ণ ধ্বংস, পুরো বিনাশ"},{"id":52,"word":"Announcement","pron":"","meaning":"ঘোষণা"},{"id":53,"word":"Anonymous","pron":"","meaning":"নামহীন, বেনামী"},{"id":54,"word":"Antediluvian","pron":"","meaning":"আদিম, অতিপ্রাচীন"},{"id":55,"word":"Anxiety","pron":"","meaning":"দুশ্চিন্তা, উদ্বেগ"},{"id":56,"word":"Apparatus","pron":"","meaning":"যন্ত্রপাতি"},{"id":57,"word":"Apparent","pron":"","meaning":"দৃষ্টিগোচর, স্পষ্টত প্রতীয়মান"},{"id":58,"word":"Appearance","pron":"","meaning":"চেহারা"},{"id":59,"word":"Appellation","pron":"","meaning":"নাম, খেতাব, পদবি"},{"id":60,"word":"Appendix","pron":"","meaning":"পরিশিষ্ট"},{"id":61,"word":"Appetence","pron":"","meaning":"তীব্র আকাঙ্ক্ষা"},{"id":62,"word":"Appointment","pron":"","meaning":"চাকরি, নিয়োগ"},{"id":63,"word":"Appreciate","pron":"","meaning":"উপলব্ধি করা, মূল্যায়ন করা"},{"id":64,"word":"Apprehension","pron":"","meaning":"চেতনা, টের, গ্রেফতার"},{"id":65,"word":"Address","pron":"","meaning":"ঠিকানা"},{"id":66,"word":"Addressee","pron":"","meaning":"প্রাপক"},{"id":67,"word":"Adequate","pron":"","meaning":"পর্যাপ্ত"},{"id":68,"word":"Adherence","pron":"","meaning":"সংলগ্নতা"},{"id":69,"word":"Admissible","pron":"","meaning":"(আদালতে) গ্রহণযোগ্য"},{"id":70,"word":"Admissibility","pron":"","meaning":"গ্রহণযোগ্যতা, অনুমোদন"},{"id":71,"word":"Admittance","pron":"","meaning":"প্রবেশের অনুমতি"},{"id":72,"word":"Admission","pron":"","meaning":"ভর্তি, প্রবেশাধিকার"},{"id":73,"word":"Administer","pron":"","meaning":"পরিচালনা/শাসন করা"},{"id":74,"word":"Adolescence","pron":"","meaning":"নবযৌবন, বয়ঃসন্ধি"},{"id":75,"word":"Adoration","pron":"","meaning":"আরাধনা, ভক্তি"},{"id":76,"word":"Adulteration","pron":"","meaning":"ভেজাল, অপমিশ্রণ"},{"id":77,"word":"Adultery","pron":"অ্যাডালটেরি","meaning":"ব্যভিচার"},{"id":78,"word":"Advantage","pron":"","meaning":"সুবিধা, সুযোগ"},{"id":79,"word":"Aegis","pron":"ঈজেস","meaning":"প্রতিরোধ-ব্যবস্থা"},{"id":80,"word":"Aerial","pron":"","meaning":"বায়বীয়, অশরীরী"},{"id":81,"word":"Aeronaut","pron":"অ্যারানউট","meaning":"বিমানচালক"},{"id":82,"word":"Aesthetic, (-s, -ism)","pron":"","meaning":"নান্দনিক, নন্দনতত্ত্ব","variants":["Aesthetic","Aesthetics","Aestheticism"]},{"id":83,"word":"Affluence","pron":"","meaning":"প্রাচুর্য, সমৃদ্ধি"},{"id":84,"word":"Afforestation","pron":"","meaning":"বনীকরণ, বনায়ন"},{"id":85,"word":"Affront","pron":"অফ্রান্ট","meaning":"অসম্মান, অপমান"},{"id":86,"word":"Aggravate","pron":"অ্যাগ্রেভেইট","meaning":"অধিকতর খারাপ করা"},{"id":87,"word":"Agglomeration","pron":"","meaning":"পিণ্ডিভবন"},{"id":88,"word":"Agglutination","pron":"","meaning":"জমাটবদ্ধতা"},{"id":89,"word":"Aggrandizement","pron":"","meaning":"ক্ষমতা, পদ, সম্পদের বৃদ্ধি"},{"id":90,"word":"Aggregate","pron":"","meaning":"সমষ্টি করা, সমগ্রীভূত করা"},{"id":91,"word":"Aggression","pron":"","meaning":"আগ্রাসন, হামলা"},{"id":92,"word":"Aggressive","pron":"","meaning":"আগ্রাসী, আক্রমণাত্মক"},{"id":93,"word":"Agreement","pron":"","meaning":"চুক্তি, মিল, ঐক্য"},{"id":94,"word":"Aisle","pron":"আইল","meaning":"মধ্যবর্তী সরু পথ"},{"id":95,"word":"Alcohol","pron":"","meaning":"অ্যালকোহল, সুরা"},{"id":96,"word":"Alienation","pron":"এইলে-নেইশন","meaning":"হস্তান্তর"},{"id":97,"word":"Alignment","pron":"অ্যালাইমেন্ট","meaning":"শ্রেণিবদ্ধকরণ"},{"id":98,"word":"Allegory","pron":"","meaning":"রূপক কবিতা"},{"id":99,"word":"Apprehend","pron":"","meaning":"উপলব্ধি করা, গ্রেফতার করা"},{"id":100,"word":"Approval","pron":"","meaning":"অনুমোদন"},{"id":101,"word":"Appropriate","pron":"","meaning":"সঠিক"},{"id":102,"word":"Aquarium","pron":"","meaning":"কাঁচের মৎস্যাধার"},{"id":103,"word":"Archaeology","pron":"আর্কিওলজি","meaning":"প্রত্নতত্ত্ব"},{"id":104,"word":"Arithmetic","pron":"","meaning":"অঙ্কশাস্ত্র, পাটিগণিত"},{"id":105,"word":"Arrogance","pron":"অ্যারোগেন্স","meaning":"ঔদ্ধত্য"},{"id":106,"word":"Artillery","pron":"","meaning":"গোলন্দাজ বাহিনী"},{"id":107,"word":"Ascertain","pron":"অ্যাসারটেইন","meaning":"নিশ্চিত করা"},{"id":108,"word":"Assassination","pron":"","meaning":"গুপ্তহত্যা (রাজনৈতিক ক্ষেত্রে)"},{"id":109,"word":"Assent","pron":"","meaning":"সম্মতি/অনুমোদন দেয়া"},{"id":110,"word":"Assessment","pron":"","meaning":"মূল্য নির্ধারণ"},{"id":111,"word":"Assign","pron":"","meaning":"বরাদ্দ করা, নির্দিষ্ট করে দেয়া"},{"id":112,"word":"Assistance","pron":"","meaning":"সহযোগিতা"},{"id":113,"word":"Assonance","pron":"","meaning":"স্বরধ্বনির মিল, স্বরসাদৃশ্য"},{"id":114,"word":"Asthma","pron":"অ্যাজমা","meaning":"হাঁপানি রোগ"},{"id":115,"word":"Atheist","pron":"এইথিস্ট","meaning":"নাস্তিক"},{"id":116,"word":"Athletic","pron":"","meaning":"ক্রীড়া সম্বন্ধীয়"},{"id":117,"word":"Atrabilious","pron":"","meaning":"বদমেজাজি"},{"id":118,"word":"Atrophy","pron":"","meaning":"ক্ষয়, ক্ষয়িষ্ণু"},{"id":119,"word":"Attain","pron":"","meaning":"অর্জন করা"},{"id":120,"word":"Attainment","pron":"","meaning":"অর্জন"},{"id":121,"word":"Attempt","pron":"","meaning":"প্রচেষ্টা"},{"id":122,"word":"Attendance","pron":"","meaning":"সেবা, উপস্থিতি"},{"id":123,"word":"Attention","pron":"","meaning":"মনোযোগ"},{"id":124,"word":"Attorney","pron":"","meaning":"আম মোক্তার"},{"id":125,"word":"Auditorium","pron":"","meaning":"শ্রবণশালা, মিলনায়তন"},{"id":126,"word":"Aurum","pron":"","meaning":"স্বর্ণ, সোনা"},{"id":127,"word":"Authentic","pron":"অথেনটিক","meaning":"বিশুদ্ধ, খাঁটি, সত্য"},{"id":128,"word":"Authoritative","pron":"","meaning":"কর্তৃত্বপূর্ণ, নির্ভরযোগ্য"},{"id":129,"word":"Autobiography","pron":"","meaning":"আত্মজীবনী, আত্মচরিত"},{"id":130,"word":"Auxiliary","pron":"","meaning":"সহায়ক"},{"id":131,"word":"Awful/ Awfully","pron":"","meaning":"ভয়ংকর, ভীষণ","variants":["Awful","Awfully"]},{"id":132,"word":"Awkward","pron":"","meaning":"বিব্রত, বেমানান"},{"id":133,"word":"Administration","pron":"","meaning":"প্রশাসন","examOnly":true},{"id":134,"word":"Autonomous","pron":"ও:টোনোমাচ্","meaning":"স্বায়ত্তশাসিত","examOnly":true},{"id":135,"word":"Aborigines","pron":"অ্যাবারিজিনিজ","meaning":"আদিবাসী","examOnly":true},{"id":136,"word":"Asylum","pron":"অ্যাসাইলাম","meaning":"আশ্রয়, নিরাপত্তা, পাগলা গারদ","examOnly":true},{"id":137,"word":"Arbitrariness","pron":"","meaning":"স্বেচ্ছাচারিতা","examOnly":true},{"id":138,"word":"Awareness","pron":"","meaning":"সচেতনতা","examOnly":true},{"id":139,"word":"Amateur","pron":"আমেচার/অ্যামেচার","meaning":"শৌখিন, অপেশাদার","examOnly":true},{"id":140,"word":"Assurance","pron":"","meaning":"নিশ্চয়তা, আশ্বাস","examOnly":true},{"id":141,"word":"Anniversary","pron":"","meaning":"বার্ষিকী","examOnly":true},{"id":142,"word":"Assignment","pron":"","meaning":"নির্ধারিত কাজ, বরাদ্দ","examOnly":true},{"id":143,"word":"Agreeable","pron":"","meaning":"সম্মত, মনোরম, উপযোগী","examOnly":true}]</script>
+
+    <script>
+        // =========================================================================
+        // 1. DATA & STATE INITIALIZATION
+        // =========================================================================
+        const BASE = JSON.parse(document.getElementById('data').textContent);
+        const SUBJECTS = ['বাংলা', 'English', 'গণিত', 'সাধারণ জ্ঞান', 'বিজ্ঞান', 'ICT'];
+        const ICONS = { 'বাংলা': 'অ', 'English': 'Aa', 'গণিত': '∑', 'সাধারণ জ্ঞান': '🌏', 'বিজ্ঞান': '🔬', 'ICT': '💻' };
+        const OPT_BN = ['ক', 'খ', 'গ', 'ঘ', 'ঙ'];
+
+        const EXAM_CATS = [
+            { id: 'bcs', icon: '🏛️', name: 'বিসিএস (BCS)', regex: /bcs|বিসিএস/i },
+            { id: 'bank', icon: '🏦', name: 'ব্যাংক জব', regex: /bank|ব্যাংক/i },
+            { id: 'primary', icon: '👩‍🏫', name: 'প্রাইমারি ও নিবন্ধন', regex: /প্রাথমিক|প্রাক-প্রাথমিক|নিবন্ধন|ntrca/i },
+            { id: 'govt', icon: '🏢', name: 'সরকারি ও মন্ত্রণালয়', regex: /মন্ত্রণালয়|অধিদপ্তর|পরিদর্শক|nbr|sesip|bpi|বিটিভি|কৃষি|ডাক|আবহাওয়া|caab|রাজস্ব|কম্পাউন্ডার|সুপারভাইজার|প্রোভাইডার/i },
+            { id: 'university', icon: '🎓', name: 'বিশ্ববিদ্যালয়', regex: /\b(du|ru|ju|cu|jnu|iu|bsmrstu|nu)\b/i }
+        ];
+
+        const TABS = {
+            home: ['🏠', 'হোম'],
+            exams: ['🔥', 'পরীক্ষাভিত্তিক'],
+            mock: ['⏱️', 'মডেল টেস্ট'],
+            wrong: ['📕', 'ভুলের খাতা'],
+            saved: ['★', 'সংরক্ষিত']
+        };
+
+        const load = (k, d) => { try { const v = localStorage.getItem(k); return v !== null ? JSON.parse(v) : d; } catch { return d; } };
+        const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+        const qId = q => `${q.s}|${q.q}|${q.o.join('|')}`;
+        const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const shuffle = a => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+        const dayKey = (d = new Date()) => d.toLocaleDateString('en-CA');
+
+        // Deduplicated questions
+        const Q = [...new Map(BASE.map(q => [qId(q), q])).values()];
+
+        // =========================================================================
+        // 1B. TOPIC STUDY DATA: LOADED FROM EMBEDDED JSON BLOCKS (ADMIN-EDITABLE)
+        // =========================================================================
+        const SPELLING_WORDS = JSON.parse(document.getElementById('wordsData').textContent || '[]');
+        const TOPIC_NOTES = JSON.parse(document.getElementById('notesData').textContent || '{}');
+
+        function getAllSubjects() {
+            const noteSubs = Object.keys(TOPIC_NOTES).map(k => k.split('|')[0]).filter(Boolean);
+            return [...new Set([...SUBJECTS, ...Q.map(q => q.s), ...noteSubs])];
+        }
+
+        function getSubjectTopics(s) {
+            const qTopics = Q.filter(q => q.s === s).map(q => q.t);
+            const nTopics = Object.keys(TOPIC_NOTES)
+                .filter(k => k.startsWith(s + '|'))
+                .map(k => k.slice(s.length + 1))
+                .filter(Boolean);
+            return [...new Set([...qTopics, ...nTopics])];
+        }
+
+        let stat = load('cp_stat_v3', {});
+        let days = load('cp_days_v3', []);
+        let saved = load('cp_saved_v3', []);
+        let wordMastered = load('cp_w_mastered_v3', []);
+        let wordHard = load('cp_w_hard_v3', []);
+        let theme = load('cp_theme_v3', window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+        let view = 'home';
+        let activeCat = 'bcs';
+        let activeSubject = null;
+        let activeTopic = null;
+        let topicTab = 'study'; // 'study' | 'spelling_practice' | 'mcq_practice' | 'topic_exam'
+        let topicMcqCat = 'all';
+
+        // Study view filters
+        let studySearch = '';
+        let studyFilter = 'all';
+        let studySort = 'freq';
+        let hideFront = false;
+        let hideBack = false;
+
+        // Spelling typing practice state
+        let spPool = 'all';
+        let spQueue = [];
+        let spCurrent = null;
+        let spHint = 0;
+        let spStreak = 0;
+        let spAttempted = 0;
+        let spCorrect = 0;
+        let spAwaiting = false;
+
+        let quiz = null;
+        let clock = null;
+
+        // =========================================================================
+        // 2. HELPERS: THEME, MODAL, TOAST, AUDIO, ANALYTICS
+        // =========================================================================
+        function applyTheme() {
+            const dark = theme === 'dark';
+            document.documentElement.classList.toggle('dark', dark);
+            document.getElementById('themeIcon').textContent = dark ? '☀️' : '🌙';
+        }
+        function toggleTheme() {
+            theme = theme === 'dark' ? 'light' : 'dark';
+            save('cp_theme_v3', theme);
+            applyTheme();
+        }
+        function toast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(window._t);
+            window._t = setTimeout(() => t.classList.add('hidden'), 2200);
+        }
+        let _cb = null;
+        function confirmAction(title, msg, cb) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = msg;
+            _cb = cb;
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+        document.getElementById('confirmCancel').onclick = () => { document.getElementById('confirmModal').classList.add('hidden'); _cb = null; };
+        document.getElementById('confirmOk').onclick = () => { document.getElementById('confirmModal').classList.add('hidden'); const f = _cb; _cb = null; if (f) f(); };
+
+        function speak(text) {
+            if (!('speechSynthesis' in window)) return toast('অডিও সাপোর্ট নেই।');
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-US';
+            u.rate = 0.92;
+            window.speechSynthesis.speak(u);
+        }
+
+        function examTags(x) {
+            if (!x || x.trim() === '' || x.trim() === 'নমুনা') return [];
+            return x.split(',').map(s => s.trim()).filter(Boolean);
+        }
+        function examCats(q) {
+            const tags = examTags(q.x), set = new Set();
+            tags.forEach(t => EXAM_CATS.forEach(c => { if (c.regex.test(t)) set.add(c.id); }));
+            return [...set];
+        }
+
+        // Enrich SPELLING_WORDS with exact exam tags & categories from Q
+        (function enrichSpellingWords() {
+            const spellingQs = Q.filter(q => q.s === 'English' && q.t === 'Spelling');
+            SPELLING_WORDS.forEach(w => {
+                w.exams = [];
+                w.cats = new Set();
+                const validNames = (w.variants && w.variants.length ? w.variants : [w.word]).map(v => v.toLowerCase().trim());
+                spellingQs.forEach(q => {
+                    const ans = String(q.o[q.a] || '').toLowerCase().trim();
+                    const isMatch = validNames.includes(ans) || (w.id === 133 && q.q.includes('ADMINISTRATION'));
+                    if (isMatch) {
+                        examTags(q.x).forEach(tag => {
+                            w.exams.push(tag);
+                            EXAM_CATS.forEach(c => { if (c.regex.test(tag)) w.cats.add(c.id); });
+                        });
+                    }
+                });
+                w.freq = w.exams.length;
+                w.cats = [...w.cats];
+            });
+        })();
+
+        function getStreak() {
+            const d = new Date();
+            if (!days.includes(dayKey(d))) d.setDate(d.getDate() - 1);
+            let n = 0;
+            while (days.includes(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
+            return n;
+        }
+
+        // =========================================================================
+        // 3. NAVIGATION & ROUTER
+        // =========================================================================
+        function go(v) {
+            clearInterval(clock);
+            quiz = null;
+            activeSubject = null;
+            activeTopic = null;
+            view = v;
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openSubject(s) {
+            clearInterval(clock);
+            quiz = null;
+            view = 'home';
+            activeSubject = s;
+            activeTopic = null;
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openTopic(s, t, tab = 'study') {
+            clearInterval(clock);
+            quiz = null;
+            view = 'home';
+            activeSubject = s;
+            activeTopic = t;
+            topicTab = tab;
+            topicMcqCat = 'all';
+            studySearch = '';
+            studyFilter = 'all';
+            spCurrent = null;
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderNav() {
+            document.getElementById('headerStreak').innerHTML = `🔥 <span>${getStreak()} দিন</span>`;
+            document.getElementById('desktopNav').innerHTML = Object.entries(TABS).map(([k, [i, t]]) => `
+                <button type="button" onclick="go('${k}')"
+                    class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${k === view ? 'bg-white dark:bg-zinc-800 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'}">
+                    <span>${i}</span><span>${t}</span>
+                </button>`).join('');
+
+            document.getElementById('mobileNav').innerHTML = Object.entries(TABS).map(([k, [i, t]]) => `
+                <button type="button" onclick="go('${k}')"
+                    class="flex-1 flex flex-col items-center py-1 rounded-xl text-[10px] font-bold transition-colors ${k === view ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-50/80 dark:bg-emerald-950/50' : 'text-zinc-500 dark:text-zinc-400'}">
+                    <span class="text-base leading-none mb-0.5">${i}</span><span>${t}</span>
+                </button>`).join('');
+        }
+
+        function render() {
+            renderNav();
+            if (quiz) return renderQuiz();
+            if (activeSubject && activeTopic) return renderTopicHub();
+            if (activeSubject) return renderSubjectOverview();
+            if (view === 'home') renderHome();
+            else if (view === 'exams') renderExams();
+            else if (view === 'mock') renderMock();
+            else if (view === 'wrong') renderWrong();
+            else if (view === 'saved') renderSaved();
+        }
+
+        // =========================================================================
+        // 4. VIEWS
+        // =========================================================================
+        function renderHome() {
+            const subs = getAllSubjects();
+            let n = 0, c = 0, w = 0;
+            Q.forEach(q => { const x = stat[qId(q)]; if (x) { n += x.n; c += x.c; if (x.wrong) w++; } });
+            const acc = n ? Math.round((c / n) * 100) : 0;
+
+            document.getElementById('app').innerHTML = `
+                <div class="space-y-8">
+                    <!-- Clean Hero Card -->
+                    <section class="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 p-6 sm:p-8 shadow-sm">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                            <div class="space-y-2 max-w-xl">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+                                    ✨ মোট ${Q.length}টি বাছাইকৃত প্রশ্ন
+                                </span>
+                                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">আজকের প্রস্তুতি শুরু করুন</h1>
+                                <p class="text-sm text-zinc-500 dark:text-zinc-400">বিষয়ভিত্তিক অনুশীলন করুন, বিগত পরীক্ষার প্রশ্ন দেখুন অথবা সময় ধরে মডেল টেস্ট দিন।</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2.5 shrink-0">
+                                <button type="button" onclick="go('mock')" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors">
+                                    ⏱️ মডেল টেস্ট দিন
+                                </button>
+                                <button type="button" onclick="go('exams')" class="px-5 py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-sm font-bold transition-colors">
+                                    🔥 বিগত পরীক্ষা
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Minimal Stats Row -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-zinc-100 dark:border-zinc-800">
+                            <div class="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/60 dark:border-zinc-800/80">
+                                <div class="text-xs text-zinc-500">উত্তর দিয়েছেন</div>
+                                <div class="text-2xl font-bold mt-0.5">${n}</div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/60 dark:border-zinc-800/80">
+                                <div class="text-xs text-emerald-600 dark:text-emerald-400">সঠিকতার হার</div>
+                                <div class="text-2xl font-bold mt-0.5">${acc}%</div>
+                            </div>
+                            <div onclick="go('wrong')" class="cursor-pointer p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/60 dark:border-zinc-800/80 hover:border-rose-300 transition-colors">
+                                <div class="text-xs text-rose-600 dark:text-rose-400">ভুলের খাতায়</div>
+                                <div class="text-2xl font-bold mt-0.5">${w}</div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/60 dark:border-zinc-800/80">
+                                <div class="text-xs text-amber-600 dark:text-amber-400">টানা অনুশীলন</div>
+                                <div class="text-2xl font-bold mt-0.5">${getStreak()} দিন</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Subjects -->
+                    <section class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-lg font-bold text-zinc-900 dark:text-white">বিষয়ভিত্তিক অনুশীলন</h2>
+                            ${n > 0 ? `<button type="button" onclick="resetProgress()" class="text-xs font-bold text-zinc-400 hover:text-rose-600 transition-colors">অগ্রগতি রিসেট</button>` : ''}
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${subs.map(s => {
+                                const list = Q.filter(q => q.s === s);
+                                const topics = getSubjectTopics(s);
+                                const seen = list.filter(q => stat[qId(q)]).length;
+                                const pct = list.length ? Math.round((seen / list.length) * 100) : 0;
+                                return `
+                                <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-5 flex flex-col justify-between gap-4 hover:border-emerald-300 dark:hover:border-emerald-800 transition-colors">
+                                    <div>
+                                        <div class="flex items-center justify-between gap-3">
+                                            <button type="button" onclick="openSubject('${esc(s).replace(/'/g, "\\'")}')" class="flex items-center gap-3 min-w-0 text-left group">
+                                                <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-bold text-lg shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                                                    ${ICONS[s] || '📘'}
+                                                </div>
+                                                <div class="min-w-0">
+                                                    <div class="font-bold text-base truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">${esc(s)}</div>
+                                                    <div class="text-xs text-zinc-500">${seen}/${list.length} প্রশ্ন দেখা হয়েছে</div>
+                                                </div>
+                                            </button>
+                                            <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">${pct}%</span>
+                                        </div>
+                                        <div class="w-full h-1.5 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden mt-4">
+                                            <div class="h-full bg-emerald-600 rounded-full" style="width:${pct}%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        ${topics.length ? topics.map(t => {
+                                            const cnt = list.filter(q => q.t === t).length;
+                                            return `<button type="button" onclick="openTopic('${esc(s).replace(/'/g, "\\'")}','${esc(t).replace(/'/g, "\\'")}')"
+                                                class="px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-emerald-600 hover:text-white dark:bg-zinc-800 dark:hover:bg-emerald-600 text-zinc-700 dark:text-zinc-200 text-xs font-bold transition-colors">
+                                                ${esc(t)} <span class="opacity-65">(${cnt})</span>
+                                            </button>`;
+                                        }).join('') : `<span class="text-xs text-zinc-400">শিগগিরই প্রশ্ন আসছে</span>`}
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                    </section>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 4B. SUBJECT OVERVIEW & TOPIC PREPARATION HUB (STUDY -> PRACTICE -> EXAM)
+        // =========================================================================
+        function renderSubjectOverview() {
+            const s = activeSubject;
+            const list = Q.filter(q => q.s === s);
+            const topics = getSubjectTopics(s);
+            const seen = list.filter(q => stat[qId(q)]).length;
+            const pct = list.length ? Math.round((seen / list.length) * 100) : 0;
+
+            document.getElementById('app').innerHTML = `
+                <div class="space-y-6">
+                    <!-- Breadcrumb -->
+                    <div class="flex items-center gap-2 text-xs font-bold text-zinc-500">
+                        <button type="button" onclick="go('home')" class="hover:text-emerald-600">← হোম</button>
+                        <span>/</span>
+                        <span class="text-zinc-900 dark:text-white">${esc(s)}</span>
+                    </div>
+
+                    <!-- Subject Banner -->
+                    <section class="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-2xl font-bold shrink-0">
+                                ${ICONS[s] || '📘'}
+                            </div>
+                            <div>
+                                <h1 class="text-2xl font-bold">${esc(s)} — পূর্ণাঙ্গ প্রস্তুতি</h1>
+                                <p class="text-xs sm:text-sm text-zinc-500 mt-0.5">মোট ${topics.length}টি টপিক • ${list.length}টি প্রশ্ন • ${pct}% সম্পন্ন</p>
+                            </div>
+                        </div>
+                        ${list.length ? `<button type="button" onclick="startQuiz(Q.filter(q => q.s === '${esc(s).replace(/'/g, "\\'")}'), {n: Math.min(25, ${list.length}), min: 15, neg: 0.5, title: '${esc(s).replace(/'/g, "\\'")} মডেল টেস্ট'})"
+                            class="self-start sm:self-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+                            ⏱️ ${esc(s)} মডেল টেস্ট দিন
+                        </button>` : ''}
+                    </section>
+
+                    <!-- Topics Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        ${topics.length ? topics.map(t => {
+                            const tQs = list.filter(q => q.t === t);
+                            const tSeen = tQs.filter(q => stat[qId(q)]).length;
+                            const isSpelling = s === 'English' && t === 'Spelling';
+                            const extraBadge = isSpelling ? '১৪৩টি শব্দ + বানান অনুশীলন' : `${(TOPIC_NOTES[`${s}|${t}`] || []).length}টি নোট`;
+                            return `
+                            <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-5 flex flex-col justify-between gap-4 hover:border-emerald-400 transition-colors">
+                                <div class="space-y-1.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <h2 class="text-lg font-bold">${esc(t)}</h2>
+                                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">${tQs.length}টি প্রশ্ন</span>
+                                    </div>
+                                    <p class="text-xs text-zinc-500">${extraBadge} • ${tSeen}/${tQs.length} দেখা হয়েছে</p>
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" onclick="openTopic('${esc(s).replace(/'/g, "\\'")}','${esc(t).replace(/'/g, "\\'")}','study')"
+                                        class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
+                                        📖 বিস্তারিত পড়ুন
+                                    </button>
+                                    <button type="button" onclick="openTopic('${esc(s).replace(/'/g, "\\'")}','${esc(t).replace(/'/g, "\\'")}','topic_exam')"
+                                        class="py-2 px-3.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-bold transition-colors">
+                                        ⏱️ এক্সাম দিন
+                                    </button>
+                                </div>
+                            </div>`;
+                        }).join('') : `<div class="col-span-full bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-10 text-center text-sm text-zinc-500">এই বিষয়ে এখনো কোনো টপিক যোগ করা হয়নি।</div>`}
+                    </div>
+                </div>
+            `;
+        }
+
+        function setTopicTab(tab) {
+            topicTab = tab;
+            renderTopicHub();
+        }
+
+        function renderTopicHub() {
+            const s = activeSubject, t = activeTopic;
+            const isSpelling = s === 'English' && t === 'Spelling';
+            const topicQs = Q.filter(q => q.s === s && q.t === t);
+            const seen = topicQs.filter(q => stat[qId(q)]).length;
+
+            const tabs = isSpelling
+                ? [
+                    ['study', `📚 শব্দভাণ্ডার (${SPELLING_WORDS.length})`],
+                    ['spelling_practice', '✍️ বানান অনুশীলন'],
+                    ['mcq_practice', `📝 প্রশ্ন অনুশীলন (${topicQs.length})`],
+                    ['topic_exam', '⏱️ টপিক এক্সাম']
+                ]
+                : [
+                    ['study', '📖 বিস্তারিত পাঠ ও নোট'],
+                    ['mcq_practice', `📝 প্রশ্ন অনুশীলন (${topicQs.length})`],
+                    ['topic_exam', '⏱️ টপিক এক্সাম']
+                ];
+
+            document.getElementById('app').innerHTML = `
+                <div class="space-y-5">
+                    <!-- Breadcrumb -->
+                    <div class="flex items-center gap-2 text-xs font-bold text-zinc-500 flex-wrap">
+                        <button type="button" onclick="go('home')" class="hover:text-emerald-600">← হোম</button>
+                        <span>/</span>
+                        <button type="button" onclick="openSubject('${esc(s).replace(/'/g, "\\'")}')" class="hover:text-emerald-600">${esc(s)}</button>
+                        <span>/</span>
+                        <span class="text-zinc-900 dark:text-white">${esc(t)}</span>
+                    </div>
+
+                    <!-- Topic Header -->
+                    <section class="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 p-5 sm:p-6 shadow-sm space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">${esc(s)}</span>
+                                    ${isSpelling ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300">✓ মুখস্থ: ${wordMastered.length}/${SPELLING_WORDS.length}</span>` : ''}
+                                </div>
+                                <h1 class="text-2xl font-bold mt-1">${esc(t)} — বিস্তারিত প্রস্তুতি</h1>
+                                <p class="text-xs sm:text-sm text-zinc-500">আগে বিস্তারিত পড়ে ও অনুশীলন করে নিন, তারপর সরাসরি এক্সাম দিন। (${seen}/${topicQs.length} প্রশ্ন দেখা হয়েছে)</p>
+                            </div>
+                            <button type="button" onclick="setTopicTab('topic_exam')"
+                                class="self-start sm:self-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm shrink-0">
+                                ⏱️ এখনই এক্সাম দিন →
+                            </button>
+                        </div>
+
+                        <!-- Inner Topic Tabs -->
+                        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-zinc-100 dark:border-zinc-800">
+                            ${tabs.map(([id, label]) => `
+                                <button type="button" onclick="setTopicTab('${id}')"
+                                    class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition-all ${topicTab === id ? 'bg-emerald-600 text-white shadow-sm' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'}">
+                                    ${label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </section>
+
+                    <!-- Dynamic Tab Body -->
+                    <div id="topicTabBody"></div>
+                </div>
+            `;
+
+            if (topicTab === 'study') {
+                if (isSpelling) renderSpellingDictionary();
+                else renderGeneralTopicStudy(topicQs);
+            } else if (topicTab === 'spelling_practice') {
+                renderSpellingPracticeTab();
+            } else if (topicTab === 'mcq_practice') {
+                renderTopicMcqPractice(topicQs);
+            } else if (topicTab === 'topic_exam') {
+                renderTopicExamSetup(topicQs);
+            }
+        }
+
+        // --- TAB A1: ENGLISH SPELLING DICTIONARY (143 WORDS) ---
+        function renderSpellingDictionary() {
+            const body = document.getElementById('topicTabBody');
+            body.innerHTML = `
+                <div class="space-y-4">
+                    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-4 space-y-3">
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input id="spSearch" type="text" value="${esc(studySearch)}" placeholder="English word, বাংলা অর্থ বা পরীক্ষার নাম (BCS, Bank) খুঁজুন..."
+                                class="flex-1 px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:border-emerald-500">
+                            <select id="spSort" class="px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs sm:text-sm font-bold">
+                                <option value="freq" ${studySort === 'freq' ? 'selected' : ''}>বেশি এসেছে → কম</option>
+                                <option value="alpha" ${studySort === 'alpha' ? 'selected' : ''}>A → Z ক্রমানুসারে</option>
+                                <option value="book" ${studySort === 'book' ? 'selected' : ''}>বইয়ের ক্রম (#1 → #143)</option>
+                            </select>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+                            <div class="flex flex-wrap gap-1.5">
+                                ${[
+                                    ['all', `সব (${SPELLING_WORDS.length})`],
+                                    ['exam', `🔥 পরীক্ষায় এসেছে (${SPELLING_WORDS.filter(w => w.freq > 0).length})`],
+                                    ['unmastered', 'বাকি আছে'],
+                                    ['mastered', `✓ মুখস্থ (${wordMastered.length})`],
+                                    ['hard', `★ কঠিন (${wordHard.length})`]
+                                ].map(([k, lbl]) => `
+                                    <button type="button" onclick="studyFilter='${k}'; paintSpellingCards()"
+                                        class="sp-flt px-3 py-1 rounded-full text-xs font-bold transition-colors ${studyFilter === k ? 'bg-emerald-600 text-white' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'}">${lbl}</button>
+                                `).join('')}
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold cursor-pointer">
+                                    <input type="checkbox" ${hideFront ? 'checked' : ''} onchange="hideFront=this.checked; paintSpellingCards()"> ইংরেজি লুকান
+                                </label>
+                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold cursor-pointer">
+                                    <input type="checkbox" ${hideBack ? 'checked' : ''} onchange="hideBack=this.checked; paintSpellingCards()"> অর্থ লুকান
+                                </label>
+                            </div>
+                        </div>
+                        <div id="spCount" class="text-xs text-zinc-500 font-medium"></div>
+                    </div>
+
+                    <div id="spGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+                </div>
+            `;
+
+            document.getElementById('spSearch').oninput = e => { studySearch = e.target.value; paintSpellingCards(); };
+            document.getElementById('spSort').onchange = e => { studySort = e.target.value; paintSpellingCards(); };
+            paintSpellingCards();
+        }
+
+        function paintSpellingCards() {
+            const q = studySearch.trim().toLowerCase();
+            let list = SPELLING_WORDS.filter(w => {
+                const isM = wordMastered.includes(w.id), isH = wordHard.includes(w.id);
+                if (studyFilter === 'exam' && w.freq === 0) return false;
+                if (studyFilter === 'mastered' && !isM) return false;
+                if (studyFilter === 'unmastered' && isM) return false;
+                if (studyFilter === 'hard' && !isH) return false;
+                if (q) {
+                    const hit = w.word.toLowerCase().includes(q) || w.meaning.toLowerCase().includes(q) || w.pron.toLowerCase().includes(q) || w.exams.some(e => e.toLowerCase().includes(q));
+                    if (!hit) return false;
+                }
+                return true;
+            });
+
+            if (studySort === 'freq') list.sort((a, b) => b.freq - a.freq || a.word.localeCompare(b.word));
+            else if (studySort === 'alpha') list.sort((a, b) => a.word.localeCompare(b.word));
+            else list.sort((a, b) => a.id - b.id);
+
+            const cntEl = document.getElementById('spCount');
+            if (cntEl) cntEl.textContent = `${list.length}টি শব্দ দেখানো হচ্ছে`;
+
+            const grid = document.getElementById('spGrid');
+            if (!grid) return;
+
+            grid.innerHTML = list.length ? list.map(w => {
+                const isM = wordMastered.includes(w.id), isH = wordHard.includes(w.id);
+                const safeW = w.word.split('/')[0].split(',')[0].replace(/'/g, "\\'");
+                return `
+                <article class="bg-white dark:bg-zinc-900 rounded-2xl border ${isM ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/20 dark:bg-emerald-950/10' : 'border-zinc-200/80 dark:border-zinc-800'} p-4 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500">#${w.id}</span>
+                                <h3 onclick="this.classList.toggle('revealed')" class="text-base sm:text-lg font-bold ${hideFront ? 'blur-mask cursor-pointer' : ''}">${esc(w.word)}</h3>
+                                ${w.freq ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${w.freq >= 3 ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300' : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300'}">🔥 ${w.freq} বার</span>` : ''}
+                            </div>
+                            <button type="button" onclick="speak('${safeW}')" title="উচ্চারণ শুনুন" class="p-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs shrink-0">🔊</button>
+                        </div>
+                        ${w.pron ? `<div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">(${esc(w.pron)})</div>` : ''}
+                        <p onclick="this.classList.toggle('revealed')" class="mt-2 text-sm text-zinc-700 dark:text-zinc-300 ${hideBack ? 'blur-mask cursor-pointer' : ''}">${esc(w.meaning)}</p>
+                        ${w.freq ? `
+                            <details class="mt-2">
+                                <summary class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 cursor-pointer">কোন কোন পরীক্ষায় এসেছে (${w.freq})</summary>
+                                <div class="mt-1.5 flex flex-wrap gap-1">
+                                    ${w.exams.map(e => `<span class="px-2 py-0.5 rounded text-[10px] bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">${esc(e)}</span>`).join('')}
+                                </div>
+                            </details>` : ''}
+                    </div>
+                    <div class="flex gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+                        <button type="button" onclick="toggleWordHard(${w.id})" class="flex-1 py-1.5 rounded-xl text-xs font-bold ${isH ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'}">${isH ? '★ কঠিন' : '☆ কঠিন'}</button>
+                        <button type="button" onclick="toggleWordMastered(${w.id})" class="flex-1 py-1.5 rounded-xl text-xs font-bold ${isM ? 'bg-emerald-600 text-white' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'}">${isM ? '✓ মুখস্থ' : '✓ মুখস্থ হয়েছে'}</button>
+                    </div>
+                </article>`;
+            }).join('') : `<div class="col-span-full bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-10 text-center text-sm text-zinc-500">কোনো শব্দ পাওয়া যায়নি।</div>`;
+        }
+
+        function toggleWordMastered(id) {
+            const i = wordMastered.indexOf(id);
+            if (i < 0) wordMastered.push(id); else wordMastered.splice(i, 1);
+            save('cp_w_mastered_v3', wordMastered);
+            if (topicTab === 'study') renderTopicHub();
+        }
+
+        function toggleWordHard(id) {
+            const i = wordHard.indexOf(id);
+            if (i < 0) { wordHard.push(id); toast('কঠিন তালিকায় যোগ হয়েছে ★'); } else wordHard.splice(i, 1);
+            save('cp_w_hard_v3', wordHard);
+            if (topicTab === 'study') renderTopicHub();
+        }
+
+        // --- TAB A2: GENERAL TOPIC STUDY NOTES & FLASHCARDS ---
+        function renderGeneralTopicStudy(topicQs) {
+            const notes = TOPIC_NOTES[`${activeSubject}|${activeTopic}`] || [];
+            document.getElementById('topicTabBody').innerHTML = `
+                <div class="space-y-5">
+                    ${notes.length ? `
+                        <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/50 p-5 space-y-3">
+                            <h2 class="text-base font-bold text-emerald-700 dark:text-emerald-400">📌 গুরুত্বপূর্ণ নোট ও সূত্র</h2>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                ${notes.map(n => `
+                                    <div class="p-3.5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40 space-y-1">
+                                        <div class="font-bold text-sm">${esc(n.title)}</div>
+                                        <p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">${esc(n.desc)}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>` : ''}
+
+                    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div class="font-bold text-sm">📚 বিস্তারিত প্রশ্নোত্তর (${topicQs.length}টি)</div>
+                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-bold cursor-pointer">
+                            <input type="checkbox" ${hideBack ? 'checked' : ''} onchange="hideBack=this.checked; renderTopicHub()"> উত্তর লুকিয়ে নিজে যাচাই করুন
+                        </label>
+                    </div>
+
+                    <div class="space-y-3">
+                        ${topicQs.map((q, i) => {
+                            const tags = examTags(q.x), k = qId(q), isSav = saved.includes(k);
+                            return `
+                            <article class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-4 sm:p-5 space-y-2.5">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="font-bold text-sm sm:text-base">${i + 1}. ${esc(q.q)}</div>
+                                    <button type="button" onclick="toggleSave('${esc(k).replace(/'/g, "\\'")}'); renderTopicHub()" class="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center text-sm ${isSav ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-600' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-400'}">${isSav ? '★' : '☆'}</button>
+                                </div>
+                                <div onclick="this.classList.toggle('revealed')" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-xs sm:text-sm font-bold ${hideBack ? 'blur-mask cursor-pointer' : ''}">
+                                    ✓ উত্তর: ${esc(q.o[q.a])}
+                                </div>
+                                ${q.e ? `<div class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/60 p-3 rounded-xl"><strong>ব্যাখ্যা:</strong> ${esc(q.e)}</div>` : ''}
+                                ${tags.length ? `<div class="flex flex-wrap gap-1 pt-1">${tags.map(tg => `<span class="px-2 py-0.5 rounded text-[10px] bg-zinc-100 dark:bg-zinc-800 text-zinc-500">${esc(tg)}</span>`).join('')}</div>` : ''}
+                            </article>`;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- TAB B: SPELLING TYPING PRACTICE ---
+        function getSpPoolList() {
+            if (spPool === 'all') return [...SPELLING_WORDS];
+            if (spPool === 'top3') return SPELLING_WORDS.filter(w => w.freq >= 3);
+            if (spPool === 'hard') return SPELLING_WORDS.filter(w => wordHard.includes(w.id));
+            return SPELLING_WORDS.filter(w => w.cats.includes(spPool));
+        }
+
+        function setSpPool(p) {
+            spPool = p;
+            spQueue = shuffle(getSpPoolList());
+            spCurrent = null;
+            renderSpellingPracticeTab();
+        }
+
+        function buildSpellingDiff(typed, target) {
+            const len = Math.max(typed.length, target.length);
+            let out = '';
+            for (let i = 0; i < len; i++) {
+                const a = typed[i] || '', b = target[i] || '';
+                if (a && a.toLowerCase() === b.toLowerCase()) out += `<span class="text-emerald-600 dark:text-emerald-400 font-bold">${esc(a)}</span>`;
+                else if (a) out += `<span class="bg-rose-200 dark:bg-rose-900 text-rose-800 dark:text-rose-200 px-0.5 rounded font-bold underline">${esc(a)}</span>`;
+                else out += `<span class="text-zinc-400">_</span>`;
+            }
+            return out;
+        }
+
+        function renderSpellingPracticeTab() {
+            const pool = getSpPoolList();
+            if (!spCurrent && pool.length) {
+                if (!spQueue.length) spQueue = shuffle(pool);
+                spCurrent = spQueue.pop();
+                spHint = 0;
+                spAwaiting = false;
+            }
+            const acc = spAttempted ? Math.round((spCorrect / spAttempted) * 100) : 0;
+
+            document.getElementById('topicTabBody').innerHTML = `
+                <div class="space-y-4">
+                    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div class="flex flex-wrap gap-1.5">
+                            ${[['all', 'সব'], ['top3', '🔥 ৩+ বার'], ['bcs', '🏛️ BCS'], ['bank', '🏦 Bank'], ['primary', '👩‍🏫 Primary'], ['govt', '🏢 Govt'], ['university', '🎓 Uni'], ['hard', '★ কঠিন']].map(([k, l]) => `
+                                <button type="button" onclick="setSpPool('${k}')" class="px-3 py-1 rounded-xl text-xs font-bold ${spPool === k ? 'bg-emerald-600 text-white' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'}">${l}</button>
+                            `).join('')}
+                        </div>
+                        <div class="flex items-center gap-2 text-xs font-bold shrink-0">
+                            <span class="px-3 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300">🔥 স্ট্রিক: ${spStreak}</span>
+                            <span class="px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">🎯 সঠিকতা: ${acc}%</span>
+                        </div>
+                    </div>
+
+                    ${spCurrent ? `
+                        <div class="max-w-xl mx-auto bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 p-6 sm:p-8 shadow-sm space-y-5 text-center">
+                            <div class="flex items-center justify-between text-xs font-bold text-zinc-500">
+                                <span>Word #${spCurrent.id}</span>
+                                ${spCurrent.freq ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">🔥 ${spCurrent.freq} বার এসেছে</span>` : ''}
+                            </div>
+                            <div class="space-y-2">
+                                <div class="text-xs text-zinc-400 font-semibold">সঠিক ইংরেজি বানানটি টাইপ করুন:</div>
+                                <h2 class="text-2xl sm:text-3xl font-bold">${esc(spCurrent.meaning)}</h2>
+                                <div class="flex items-center justify-center gap-2 flex-wrap">
+                                    ${spCurrent.pron ? `<span class="px-3 py-1 rounded-full text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">${esc(spCurrent.pron)}</span>` : ''}
+                                    <button type="button" onclick="speak('${spCurrent.word.split('/')[0].split(',')[0].replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">🔊 উচ্চারণ শুনুন</button>
+                                </div>
+                            </div>
+                            <div id="spHintBox" class="hidden font-mono text-sm font-bold tracking-widest text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 px-4 py-1.5 rounded-xl inline-block"></div>
+                            <form id="spForm" class="space-y-3" autocomplete="off">
+                                <input id="spInput" type="text" placeholder="Type English spelling..." spellcheck="false" autocomplete="off"
+                                    class="w-full text-center text-lg font-bold px-4 py-3 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border-2 border-zinc-200 dark:border-zinc-800 focus:border-emerald-500 focus:outline-none">
+                                <div class="flex justify-center gap-2">
+                                    <button type="submit" id="spSubmit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">যাচাই করুন</button>
+                                    <button type="button" id="spHintBtn" class="px-4 py-2.5 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-xs font-bold">💡 হিন্ট</button>
+                                    <button type="button" id="spSkipBtn" class="px-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-xs font-bold">পরেরটি →</button>
+                                </div>
+                            </form>
+                            <div id="spFeedback" class="hidden rounded-2xl p-4 border space-y-2"></div>
+                        </div>
+                    ` : `<div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-10 text-center text-sm text-zinc-500">এই ক্যাটাগরিতে কোনো শব্দ নেই।</div>`}
+                </div>
+            `;
+
+            if (!spCurrent) return;
+            const input = document.getElementById('spInput');
+            input.focus();
+
+            document.getElementById('spHintBtn').onclick = () => {
+                const target = (spCurrent.variants && spCurrent.variants[0]) || spCurrent.word;
+                spHint = Math.min(spHint + 1, target.length);
+                const hb = document.getElementById('spHintBox');
+                hb.textContent = target.slice(0, spHint) + '_'.repeat(Math.max(0, target.length - spHint));
+                hb.classList.remove('hidden');
+                input.focus();
+            };
+
+            const nextWord = () => {
+                spCurrent = null;
+                renderSpellingPracticeTab();
+            };
+            document.getElementById('spSkipBtn').onclick = () => { spStreak = 0; nextWord(); };
+
+            document.getElementById('spForm').onsubmit = e => {
+                e.preventDefault();
+                if (spAwaiting) return nextWord();
+                const typed = input.value.trim();
+                if (!typed) return;
+                const valid = (spCurrent.variants && spCurrent.variants.length ? spCurrent.variants : [spCurrent.word]).map(v => v.toLowerCase());
+                const primary = (spCurrent.variants && spCurrent.variants[0]) || spCurrent.word;
+                const ok = valid.includes(typed.toLowerCase());
+                spAttempted++;
+                if (ok) { spCorrect++; spStreak++; } else spStreak = 0;
+                spAwaiting = true;
+                input.disabled = true;
+                const fb = document.getElementById('spFeedback');
+                fb.className = `rounded-2xl p-4 border space-y-2 ${ok ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 text-emerald-800 dark:text-emerald-200' : 'bg-rose-50 dark:bg-rose-950/40 border-rose-400 text-rose-800 dark:text-rose-200'}`;
+                fb.innerHTML = `
+                    <div class="text-sm font-bold">${ok ? '✓ একদম সঠিক!' : '✕ বানানটি সঠিক হয়নি'}</div>
+                    <div class="font-mono text-base">${ok ? esc(spCurrent.word) : buildSpellingDiff(typed, primary)}</div>
+                    ${ok ? '' : `<div class="text-xs font-semibold">সঠিক বানান: <strong>${esc(spCurrent.word)}</strong></div>`}
+                    <button type="button" id="spNextBtn" class="mt-1 px-4 py-1.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold">পরবর্তী শব্দ →</button>
+                `;
+                document.getElementById('spNextBtn').onclick = nextWord;
+                document.getElementById('spNextBtn').focus();
+            };
+        }
+
+        // --- TAB C: TOPIC MCQ PRACTICE (FILTERABLE BY EXAM CATEGORY) ---
+        function renderTopicMcqPractice(topicQs) {
+            const hasCats = topicQs.some(q => examCats(q).length > 0);
+            const filtered = topicMcqCat === 'all' ? topicQs : topicQs.filter(q => examCats(q).includes(topicMcqCat));
+
+            document.getElementById('topicTabBody').innerHTML = `
+                <div class="space-y-4">
+                    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="topicMcqCat='all'; renderTopicHub()" class="px-3 py-1 rounded-full text-xs font-bold ${topicMcqCat === 'all' ? 'bg-emerald-600 text-white' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'}">সব (${topicQs.length})</button>
+                            ${hasCats ? EXAM_CATS.map(c => {
+                                const cnt = topicQs.filter(q => examCats(q).includes(c.id)).length;
+                                if (!cnt) return '';
+                                return `<button type="button" onclick="topicMcqCat='${c.id}'; renderTopicHub()" class="px-3 py-1 rounded-full text-xs font-bold ${topicMcqCat === c.id ? 'bg-emerald-600 text-white' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'}">${c.icon} ${c.name} (${cnt})</button>`;
+                            }).join('') : ''}
+                        </div>
+                        <button type="button" onclick="startQuiz(Q.filter(q => q.s === '${esc(activeSubject).replace(/'/g, "\\'")}' && q.t === '${esc(activeTopic).replace(/'/g, "\\'")}' && ('${topicMcqCat}' === 'all' || examCats(q).includes('${topicMcqCat}'))), {title: '${esc(activeTopic).replace(/'/g, "\\'")} অনুশীলন'})"
+                            class="self-start sm:self-center px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">
+                            📝 অনুশীলন শুরু করুন (${filtered.length})
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-6 text-center space-y-3">
+                        <div class="text-3xl">📝</div>
+                        <div class="font-bold text-base">${esc(activeTopic)} — তাৎক্ষণিক অনুশীলন</div>
+                        <p class="text-xs sm:text-sm text-zinc-500 max-w-md mx-auto">প্রতিটি প্রশ্নের উত্তর দেওয়ার সাথে সাথে সঠিক উত্তর, ব্যাখ্যা ও উচ্চারণ দেখতে পাবেন।</p>
+                        <button type="button" onclick="startQuiz(Q.filter(q => q.s === '${esc(activeSubject).replace(/'/g, "\\'")}' && q.t === '${esc(activeTopic).replace(/'/g, "\\'")}' && ('${topicMcqCat}' === 'all' || examCats(q).includes('${topicMcqCat}'))), {title: '${esc(activeTopic).replace(/'/g, "\\'")} অনুশীলন'})"
+                            class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">
+                            অনুশীলন শুরু করুন (${filtered.length}টি প্রশ্ন) →
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- TAB D: TOPIC TIMED EXAM ---
+        function renderTopicExamSetup(topicQs) {
+            const maxQ = topicQs.length;
+            document.getElementById('topicTabBody').innerHTML = `
+                <div class="max-w-xl mx-auto bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 p-6 shadow-sm space-y-4">
+                    <div>
+                        <h2 class="text-lg font-bold">⏱️ ${esc(activeTopic)} — টপিক মডেল টেস্ট</h2>
+                        <p class="text-xs text-zinc-500 mt-0.5">শুধু এই টপিকের মোট ${maxQ}টি প্রশ্ন থেকে সময় ধরে পরীক্ষা দিন।</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label class="block space-y-1">
+                            <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400">প্রশ্ন সংখ্যা</span>
+                            <select id="teNum" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm font-semibold">
+                                ${[10, 20, 30, maxQ].filter((v, i, a) => v <= maxQ && a.indexOf(v) === i).map(v => `<option value="${v}" ${v === maxQ ? 'selected' : ''}>${v}টি${v === maxQ ? ' (সব)' : ''}</option>`).join('')}
+                            </select>
+                        </label>
+                        <label class="block space-y-1">
+                            <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400">সময়</span>
+                            <select id="teMin" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm font-semibold">
+                                <option value="5">৫ মিনিট</option>
+                                <option value="10" selected>১০ মিনিট</option>
+                                <option value="20">২০ মিনিট</option>
+                                <option value="30">৩০ মিনিট</option>
+                            </select>
+                        </label>
+                        <label class="block space-y-1">
+                            <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400">নেগেটিভ মার্ক</span>
+                            <select id="teNeg" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm font-semibold">
+                                <option value="0">০</option>
+                                <option value="0.25">০.২৫</option>
+                                <option value="0.5" selected>০.৫০</option>
+                            </select>
+                        </label>
+                    </div>
+                    <button type="button" onclick="launchTopicExam()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">
+                        এক্সাম শুরু করুন →
+                    </button>
+                </div>
+            `;
+        }
+
+        function launchTopicExam() {
+            const pool = Q.filter(q => q.s === activeSubject && q.t === activeTopic);
+            const n = +document.getElementById('teNum').value;
+            const min = +document.getElementById('teMin').value;
+            const neg = +document.getElementById('teNeg').value;
+            startQuiz(pool, { n, min, neg, title: `${activeSubject} — ${activeTopic} এক্সাম` });
+        }
+
+        function renderExams() {
+            const list = Q.filter(q => examCats(q).includes(activeCat))
+                .sort((a, b) => examTags(b.x).length - examTags(a.x).length);
+            const meta = EXAM_CATS.find(c => c.id === activeCat);
+
+            document.getElementById('app').innerHTML = `
+                <div class="space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                        <div>
+                            <h1 class="text-2xl font-bold">পরীক্ষাভিত্তিক প্রশ্ন ব্যাংক</h1>
+                            <p class="text-sm text-zinc-500 mt-0.5">কোন প্রশ্ন পরীক্ষায় কতবার এসেছে এবং কোন ক্যাটাগরিতে এসেছে তা দেখুন।</p>
+                        </div>
+                        ${list.length ? `<button type="button" onclick="startQuiz(Q.filter(q => examCats(q).includes('${activeCat}')), {title:'${meta.icon} ${meta.name}'})"
+                            class="self-start sm:self-auto px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+                            📝 এই ক্যাটাগরির কুইজ দিন (${list.length})
+                        </button>` : ''}
+                    </div>
+
+                    <!-- Horizontal Category Pills -->
+                    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                        ${EXAM_CATS.map(c => {
+                            const cnt = Q.filter(q => examCats(q).includes(c.id)).length;
+                            const on = c.id === activeCat;
+                            return `<button type="button" onclick="activeCat='${c.id}'; renderExams()"
+                                class="shrink-0 px-4 py-2 rounded-2xl text-xs font-bold border transition-all flex items-center gap-1.5 ${on ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-emerald-400'}">
+                                <span>${c.icon}</span><span>${c.name}</span><span class="opacity-75">(${cnt})</span>
+                            </button>`;
+                        }).join('')}
+                    </div>
+
+                    <!-- Questions List -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        ${list.length ? list.map(q => {
+                            const tags = examTags(q.x);
+                            const ans = q.o[q.a] || '';
+                            return `
+                            <article class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-4 space-y-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs font-semibold text-zinc-500">${esc(q.s)} • ${esc(q.t)}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${tags.length >= 3 ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300' : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300'}">🔥 ${tags.length} বার</span>
+                                </div>
+                                <div class="font-bold text-sm text-zinc-900 dark:text-white">${esc(q.q)}</div>
+                                <div class="flex items-center justify-between gap-2 pt-0.5">
+                                    <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400">✓ ${esc(ans)}</span>
+                                    ${q.s === 'English' ? `<button type="button" onclick="speak('${esc(ans).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 text-[11px] font-bold">🔊 শুনুন</button>` : ''}
+                                </div>
+                                <div class="flex flex-wrap gap-1 pt-1 border-t border-zinc-100 dark:border-zinc-800">
+                                    ${tags.map(t => `<span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">${esc(t)}</span>`).join('')}
+                                </div>
+                            </article>`;
+                        }).join('') : `<div class="col-span-full bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-10 text-center text-sm text-zinc-500">এই ক্যাটাগরিতে কোনো প্রশ্ন নেই।</div>`}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMock() {
+            const subs = [...new Set([...SUBJECTS, ...Q.map(q => q.s)])];
+            document.getElementById('app').innerHTML = `
+                <div class="max-w-xl mx-auto space-y-5">
+                    <div class="text-center space-y-1">
+                        <h1 class="text-2xl font-bold">⏱️ মডেল টেস্ট</h1>
+                        <p class="text-sm text-zinc-500">সময় ও নেগেটিভ মার্কিং নির্বাচন করে পরীক্ষা শুরু করুন।</p>
+                    </div>
+                    <div class="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 p-6 shadow-sm space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <label class="block space-y-1.5">
+                                <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400">বিষয়</span>
+                                <select id="mSub" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm font-semibold">
+                                    <option value="ALL">সব বিষয় (${Q.length}টি)</option>
+                                    ${subs.map(s => `<option value="${esc(s)}">${esc(s)} (${Q.filter(q => q.s === s).length}টি)</option>`).join('')}
+                                </select>
+                            </label>
+                            <label class="block space-y-1.5">
+                                <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400">প্রশ্ন সংখ্যা</span>
+                                <select id="mNum" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm font-semibold">
+                                    <option value="10">১০টি</option>
+                                    <option value="25" selected>২৫টি</option>
+                                    <option value="50">৫০টি</option>
+                                    <option value="100">১০০টি</option>
+                                </select>
+                            </label>
+                            <label class="block space-y-1.5">
+                                <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400">সময়</span>
+                                <select id="mMin" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm font-semibold">
+                                    <option value="5">৫ মিনিট</option>
+                                    <option value="10" selected>১০ মিনিট</option>
+                                    <option value="20">২০ মিনিট</option>
+                                    <option value="60">৬০ মিনিট</option>
+                                </select>
+                            </label>
+                            <label class="block space-y-1.5">
+                                <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400">নেগেটিভ মার্কিং</span>
+                                <select id="mNeg" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm font-semibold">
+                                    <option value="0">০ (কাটা যাবে না)</option>
+                                    <option value="0.25">০.২৫</option>
+                                    <option value="0.5" selected>০.৫০</option>
+                                </select>
+                            </label>
+                        </div>
+                        <button type="button" onclick="launchMock()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors">
+                            পরীক্ষা শুরু করুন →
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderWrong() {
+            const w = Q.filter(q => stat[qId(q)]?.wrong);
+            document.getElementById('app').innerHTML = `
+                <div class="max-w-3xl mx-auto space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h1 class="text-2xl font-bold">📕 ভুলের খাতা</h1>
+                            <p class="text-sm text-zinc-500">ভুল উত্তর দেওয়া প্রশ্নগুলো এখানে জমা থাকে। সঠিক উত্তর দিলে সরে যাবে।</p>
+                        </div>
+                        ${w.length ? `<button type="button" onclick="startQuiz(Q.filter(q => stat[qId(q)]?.wrong), {title:'ভুলের খাতা অনুশীলন'})"
+                            class="self-start sm:self-auto px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">🔁 আবার অনুশীলন (${w.length})</button>` : ''}
+                    </div>
+                    ${w.length ? `<div class="space-y-3">${w.map((q, i) => `
+                        <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-4 space-y-1.5">
+                            <div class="text-xs text-zinc-500">${esc(q.s)} • ${esc(q.t)}</div>
+                            <div class="font-bold text-sm sm:text-base">${i + 1}. ${esc(q.q)}</div>
+                            <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400">✓ সঠিক উত্তর: ${esc(q.o[q.a])}</div>
+                            ${q.e ? `<div class="text-xs text-zinc-500">ব্যাখ্যা: ${esc(q.e)}</div>` : ''}
+                        </div>`).join('')}</div>`
+                    : `<div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-10 text-center space-y-1">
+                        <div class="text-3xl">🎉</div><div class="font-bold">ভুলের খাতা খালি!</div><p class="text-xs text-zinc-500">কোনো ভুল প্রশ্ন বাকি নেই।</p></div>`}
+                </div>
+            `;
+        }
+
+        function renderSaved() {
+            const list = Q.filter(q => saved.includes(qId(q)));
+            document.getElementById('app').innerHTML = `
+                <div class="max-w-3xl mx-auto space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h1 class="text-2xl font-bold">★ সংরক্ষিত প্রশ্ন</h1>
+                            <p class="text-sm text-zinc-500">রিভিশনের জন্য বুকমার্ক করা প্রশ্নসমূহ।</p>
+                        </div>
+                        ${list.length ? `<button type="button" onclick="startQuiz(Q.filter(q => saved.includes(qId(q))), {title:'সংরক্ষিত প্রশ্ন'})"
+                            class="self-start sm:self-auto px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">📝 অনুশীলন (${list.length})</button>` : ''}
+                    </div>
+                    ${list.length ? `<div class="space-y-3">${list.map((q, i) => `
+                        <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-4 flex items-start justify-between gap-3">
+                            <div class="space-y-1">
+                                <div class="text-xs text-zinc-500">${esc(q.s)} • ${esc(q.t)}</div>
+                                <div class="font-bold text-sm sm:text-base">${i + 1}. ${esc(q.q)}</div>
+                                <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400">✓ ${esc(q.o[q.a])}</div>
+                            </div>
+                            <button type="button" onclick="toggleSave('${esc(qId(q)).replace(/'/g, "\\'")}'); renderSaved()" class="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 text-xs font-bold shrink-0">★ সরান</button>
+                        </div>`).join('')}</div>`
+                    : `<div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-10 text-center space-y-1">
+                        <div class="text-3xl">⭐</div><div class="font-bold">কোনো প্রশ্ন সংরক্ষিত নেই</div><p class="text-xs text-zinc-500">কুইজ দেওয়ার সময় ☆ ক্লিক করে সংরক্ষণ করুন।</p></div>`}
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 5. QUIZ ENGINE
+        // =========================================================================
+        function startTopic(s, t) { startQuiz(Q.filter(q => q.s === s && q.t === t), { title: `${s} — ${t}` }); }
+        function launchMock() {
+            const s = document.getElementById('mSub').value;
+            const n = +document.getElementById('mNum').value;
+            const min = +document.getElementById('mMin').value;
+            const neg = +document.getElementById('mNeg').value;
+            const pool = s === 'ALL' ? Q : Q.filter(q => q.s === s);
+            if (!pool.length) return toast('এই বিষয়ে কোনো প্রশ্ন নেই।');
+            startQuiz(pool, { n, min, neg, title: s === 'ALL' ? 'পূর্ণাঙ্গ মডেল টেস্ট' : `${s} মডেল টেস্ট` });
+        }
+
+        function startQuiz(list, opt = {}) {
+            if (!list.length) return toast('কোনো প্রশ্ন পাওয়া যায়নি।');
+            clearInterval(clock);
+            quiz = {
+                title: opt.title || 'অনুশীলন',
+                list: shuffle(list).slice(0, opt.n || list.length),
+                ans: {},
+                mock: !!opt.min,
+                neg: opt.neg || 0,
+                done: false,
+                end: opt.min ? Date.now() + opt.min * 60000 : 0
+            };
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (quiz.mock) { clock = setInterval(tick, 500); tick(); }
+        }
+
+        function tick() {
+            if (!quiz || !quiz.mock || quiz.done) return;
+            const s = Math.max(0, Math.round((quiz.end - Date.now()) / 1000));
+            const el = document.getElementById('timerVal');
+            if (el) el.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+            if (s <= 0) finishQuiz();
+        }
+
+        function record(q, pick) {
+            const k = qId(q), x = stat[k] || { n: 0, c: 0, wrong: false };
+            x.n++;
+            const ok = pick === q.a;
+            if (ok) x.c++;
+            x.wrong = !ok;
+            stat[k] = x;
+            save('cp_stat_v3', stat);
+            const d = dayKey();
+            if (!days.includes(d)) { days.push(d); save('cp_days_v3', days); }
+        }
+
+        function toggleSave(k) {
+            const i = saved.indexOf(k);
+            if (i < 0) { saved.push(k); toast('সংরক্ষিত হয়েছে ★'); }
+            else { saved.splice(i, 1); toast('সংরক্ষণ থেকে সরানো হয়েছে'); }
+            save('cp_saved_v3', saved);
+        }
+
+        function pickOpt(i, j) {
+            if (!quiz || quiz.done || (!quiz.mock && i in quiz.ans)) return;
+            quiz.ans[i] = j;
+            if (!quiz.mock) record(quiz.list[i], j);
+            const y = window.scrollY;
+            renderQuiz();
+            window.scrollTo(0, y);
+        }
+
+        function finishQuiz() {
+            if (!quiz || quiz.done) return;
+            clearInterval(clock);
+            quiz.done = true;
+            quiz.list.forEach((q, i) => { if (i in quiz.ans) record(q, quiz.ans[i]); });
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderQuiz() {
+            const { list, ans, mock, done, neg, title } = quiz;
+            const answered = Object.keys(ans).length;
+
+            let top = '';
+            if (mock && done) {
+                const c = list.filter((q, i) => ans[i] === q.a).length;
+                const w = answered - c;
+                top = `
+                <div class="bg-emerald-600 text-white rounded-3xl p-6 shadow-sm space-y-2">
+                    <div class="text-xs font-bold opacity-85">মডেল টেস্ট ফলাফল</div>
+                    <div class="text-3xl font-bold">স্কোর: ${(c - w * neg).toFixed(2)} / ${list.length}</div>
+                    <div class="flex flex-wrap gap-2 text-xs font-bold pt-1">
+                        <span class="px-2.5 py-1 rounded-lg bg-white/15">✓ সঠিক: ${c}</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-white/15">✕ ভুল: ${w}</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-white/15">○ বাকি: ${list.length - answered}</span>
+                    </div>
+                </div>`;
+            } else if (mock) {
+                top = `
+                <div class="sticky top-20 z-20 bg-zinc-900 text-white rounded-2xl px-4 py-3 shadow-lg flex items-center justify-between gap-3">
+                    <span class="text-xs sm:text-sm font-bold truncate">${esc(title)} (${answered}/${list.length})</span>
+                    <span class="px-3 py-1 rounded-xl bg-rose-500/20 text-rose-300 font-mono font-bold text-sm">⏱️ <span id="timerVal">--:--</span></span>
+                </div>`;
+            } else {
+                top = `
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <h1 class="text-xl font-bold">${esc(title)}</h1>
+                        <p class="text-xs text-zinc-500">উত্তর: ${answered} / ${list.length}</p>
+                    </div>
+                    <button type="button" onclick="exitQuiz()" class="px-3.5 py-2 rounded-xl bg-zinc-200/80 hover:bg-zinc-300 dark:bg-zinc-800 text-xs font-bold">← ফিরে যান</button>
+                </div>`;
+            }
+
+            document.getElementById('app').innerHTML = `
+                <div class="max-w-2xl mx-auto space-y-4">
+                    ${top}
+                    ${list.map((q, i) => {
+                        const show = done || (!mock && i in ans);
+                        const k = qId(q), isSav = saved.includes(k), tags = examTags(q.x);
+                        return `
+                        <article class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-5 space-y-3.5">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="space-y-1">
+                                    <div class="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
+                                        <span class="font-bold text-emerald-700 dark:text-emerald-400">#${i + 1}</span>
+                                        <span>${esc(q.s)} • ${esc(q.t)}</span>
+                                        ${tags.length ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300">🔥 ${tags.length} বার</span>` : ''}
+                                    </div>
+                                    <h3 class="text-base font-bold leading-snug">${esc(q.q)}</h3>
+                                </div>
+                                <button type="button" onclick="toggleSave('${esc(k).replace(/'/g, "\\'")}'); renderQuiz()"
+                                    class="w-8 h-8 rounded-xl flex items-center justify-center text-sm shrink-0 ${isSav ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-600' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-400'}">
+                                    ${isSav ? '★' : '☆'}
+                                </button>
+                            </div>
+                            <div class="space-y-2">
+                                ${q.o.map((o, j) => {
+                                    let cls = 'bg-zinc-50 dark:bg-zinc-950/60 border-zinc-200/80 dark:border-zinc-800 hover:border-emerald-400';
+                                    if (show) {
+                                        if (j === q.a) cls = 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-800 dark:text-emerald-200 font-bold';
+                                        else if (ans[i] === j) cls = 'bg-rose-50 dark:bg-rose-950/50 border-rose-500 text-rose-800 dark:text-rose-200 font-bold';
+                                        else cls = 'bg-zinc-50/40 dark:bg-zinc-950/30 border-zinc-200/50 dark:border-zinc-800/60 text-zinc-400';
+                                    } else if (mock && ans[i] === j) {
+                                        cls = 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-800 dark:text-emerald-200 font-bold';
+                                    }
+                                    return `<button type="button" onclick="pickOpt(${i},${j})" class="w-full text-left px-3.5 py-2.5 rounded-xl border text-sm transition-all flex items-center gap-2.5 ${cls}">
+                                        <span class="w-6 h-6 rounded-lg bg-white dark:bg-zinc-900 border border-current/20 flex items-center justify-center text-xs font-bold shrink-0">${OPT_BN[j] || j + 1}</span>
+                                        <span>${esc(o)}</span>
+                                    </button>`;
+                                }).join('')}
+                            </div>
+                            ${show ? `
+                                <div class="pt-1 space-y-2">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        ${q.s === 'English' ? `<button type="button" onclick="speak('${esc(q.o[q.a]).replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold">🔊 উচ্চারণ (${esc(q.o[q.a])})</button>` : ''}
+                                        ${tags.length ? `<span class="text-[11px] text-zinc-500">${esc(q.x)}</span>` : ''}
+                                    </div>
+                                    ${q.e ? `<div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800/70 text-xs sm:text-sm text-zinc-700 dark:text-zinc-300"><strong>ব্যাখ্যা:</strong> ${esc(q.e)}</div>` : ''}
+                                </div>` : ''}
+                        </article>`;
+                    }).join('')}
+                    <div class="pt-2 text-center">
+                        ${mock && !done
+                            ? `<button type="button" onclick="finishQuiz()" class="px-8 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md">উত্তর জমা দিন (${answered}/${list.length})</button>`
+                            : `<button type="button" onclick="exitQuiz()" class="px-6 py-2.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-sm font-bold">← ফিরে যান</button>`}
+                    </div>
+                </div>
+            `;
+            if (mock && !done) tick();
+        }
+
+        function exitQuiz() {
+            clearInterval(clock);
+            quiz = null;
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetProgress() {
+            confirmAction('অগ্রগতি রিসেট করবেন?', 'আপনার সব অনুশীলন ইতিহাস, মুখস্থ শব্দ ও ভুলের খাতা মুছে যাবে।', () => {
+                stat = {}; days = []; saved = []; wordMastered = []; wordHard = [];
+                save('cp_stat_v3', stat); save('cp_days_v3', days); save('cp_saved_v3', saved);
+                save('cp_w_mastered_v3', wordMastered); save('cp_w_hard_v3', wordHard);
+                toast('অগ্রগতি রিসেট হয়েছে।');
+                render();
+            });
+        }
+
+        applyTheme();
+        render();
+    </script>
+</body>
+</html>

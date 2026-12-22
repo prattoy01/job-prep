@@ -1,0 +1,19 @@
+{
+  "name": "job-prep",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "চাকরি প্রস্তুতি — বাংলাদেশের সরকারি ও ব্যাংক চাকরির প্রস্তুতি অ্যাপ",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js",
+    "lint": "node --check server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
