@@ -100,14 +100,22 @@
     if (isAdminPage) {
       btn('👥 স্টুডেন্ট', showStudents);
       btn('☁️ অনলাইনে প্রকাশ', async () => { await window.cloudSaveContent(getFullBackupPayload()); alert('প্রকাশের কাজ শেষ। কোনো ত্রুটি না দেখালে স্টুডেন্টরা রিলোড করলেই পাবে।'); });
-    } else if (profile.role === 'admin') btn('⚙️ অ্যাডমিন', () => { location.href = 'admin.html'; });
-    btn('লগআউট', async () => {
+    }
+    const logout = async () => {
       if (!isAdminPage && localStorage.getItem('cp_dirty')) await pushState();
       await sb.auth.signOut();
       if (!isAdminPage && !localStorage.getItem('cp_dirty')) [...STATE, 'cp_owner'].forEach(k => localStorage.removeItem(k));
       location.reload();
-    });
-    document.body.appendChild(bar);
+    };
+    if (isAdminPage) { btn('লগআউট', logout); document.body.appendChild(bar); return; }
+    // student page: logout sits in the header; the admin link is only for admins
+    const adminLink = document.querySelector('header a[href="/admin"]');
+    if (adminLink && profile.role !== 'admin') adminLink.remove();
+    const out = document.createElement('button');
+    out.id = 'logoutBtn'; out.type = 'button'; out.textContent = 'লগআউট';
+    out.className = 'h-9 px-3 rounded-xl border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs font-bold whitespace-nowrap';
+    out.onclick = logout;
+    document.getElementById('themeIcon').closest('button').after(out);
   }
   async function showStudents() {
     try {
