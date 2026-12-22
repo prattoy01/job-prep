@@ -28,6 +28,10 @@ app.get('/admin.html', (_req, res) => {
   res.sendFile(adminPath);
 });
 
+for (const file of ['cloud.js', 'config.js']) {
+  app.get(`/${file}`, (_req, res) => res.sendFile(path.join(__dirname, file)));
+}
+
 app.get(/.*/, (_req, res) => {
   res.sendFile(indexPath);
 });
