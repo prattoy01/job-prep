@@ -13,7 +13,7 @@
   const field = 'width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cfd5e6;border-radius:10px;margin-bottom:10px;font:inherit;background:#fff;color:#141a33';
   const primary = 'width:100%;padding:11px;border:0;border-radius:10px;background:#4338ca;color:#fff;font:inherit;font-weight:700;cursor:pointer';
   const plain = 'width:100%;padding:8px;border:0;background:none;color:#4338ca;font:inherit;cursor:pointer';
-  const box = html => { gate.innerHTML = `<div style="width:100%;max-width:380px;background:#fff;border:1px solid #e4e7f2;border-radius:18px;padding:24px">${html}</div>`; };
+  const box = html => { gate.style.padding = '16px'; gate.style.placeItems = 'center'; gate.innerHTML = `<div style="width:100%;max-width:380px;background:#fff;border:1px solid #e4e7f2;border-radius:18px;padding:24px">${html}</div>`; };
   const problem = err => {
     box(`<b>সমস্যা হয়েছে</b><p>${esc(err.message || err)}</p><button id="retry" style="${primary}">আবার চেষ্টা করুন</button>`);
     gate.querySelector('#retry').onclick = () => location.reload();
@@ -21,23 +21,96 @@
   if (!window.supabase) return problem('ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।');
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+  const nightCss = `
+  .jl{width:100%;min-height:100%;display:flex;flex-direction:column;background:#0c2b2a;align-self:stretch}
+  .jl *{box-sizing:border-box}
+  .jl-hero{position:relative;overflow:hidden;flex:1;min-height:190px;color:#fff;padding:24px 28px;display:flex;flex-direction:column;justify-content:space-between;transition:filter .5s}
+  .jl-hero canvas,.jl-hero svg,.jl-moon{position:absolute;pointer-events:none}
+  .jl-hero canvas{inset:0;width:100%;height:100%}
+  .jl-hero svg{left:0;bottom:0;width:100%;height:34%;fill:#071b1a}
+  .jl-moon{top:24px;right:36px;width:54px;height:54px;border-radius:50%;background:#f4f1d8;box-shadow:0 0 45px 10px #f4f1d844}
+  .jl-brand,.jl-title{position:relative;text-shadow:0 2px 10px #0c2b2a}
+  .jl-brand{font-weight:700;font-size:18px}
+  .jl-title h1{margin:0;font-size:30px;line-height:1.3;font-weight:700}
+  .jl-title p{margin:6px 0 0;opacity:.8;font-size:15px}
+  .jl.dim .jl-hero{filter:brightness(.4)}
+  .jl form{background:#fbfdfc;color:#102523;border-radius:28px 28px 0 0;padding:24px 28px 20px}
+  .jl label{display:block;font-size:13px;color:#647a76;margin-bottom:10px}
+  .jl input{display:block;width:100%;margin-top:4px;padding:11px 14px;border:1.5px solid #d8e3e0;border-radius:12px;background:#fff;color:#102523;font:inherit;font-size:16px;outline:none}
+  .jl input:focus{border-color:#135e52;box-shadow:0 0 0 3px #135e5233}
+  .jl-pw{position:relative}.jl-pw input{padding-right:70px}
+  .jl button{font:inherit;cursor:pointer;border:0;background:none;color:#135e52}
+  .jl button:focus-visible{outline:2px solid #135e52;outline-offset:2px}
+  .jl-eye{position:absolute;right:8px;bottom:9px;font-size:13px;font-weight:700}
+  .jl .jl-main{width:100%;background:#135e52;color:#fff;font-weight:700;border-radius:12px;padding:12px}
+  .jl-err{color:#c2413b;font-size:14px;min-height:22px;margin:0 0 4px}
+  .jl-foot{text-align:center;font-size:14px;color:#647a76;margin-top:12px}
+  @media(min-width:900px){
+    .jl{flex-direction:row}
+    .jl-hero{padding:48px 64px}
+    .jl-title h1{font-size:52px;max-width:13ch}.jl-title p{font-size:18px}
+    .jl form{width:500px;border-radius:0;display:flex;flex-direction:column;justify-content:safe center;padding:32px 68px;overflow:auto}
+  }`;
+
+  function fireflies(canvas) {
+    const x = canvas.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const flies = Array.from({ length: 40 }, () => ({ x: Math.random(), y: Math.random(), p: Math.random() * 7, s: .3 + Math.random() * .7 }));
+    const draw = t => {
+      if (!canvas.isConnected) return;               // stop when the login screen is gone
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      x.clearRect(0, 0, w, h);
+      flies.forEach(f => {
+        x.globalAlpha = .25 + .75 * Math.abs(Math.sin(t / 1100 * f.s + f.p));
+        x.shadowColor = x.fillStyle = '#ffd166'; x.shadowBlur = 12;
+        x.beginPath();
+        x.arc(f.x * w + Math.sin(t / 2600 * f.s + f.p) * 26, f.y * h + Math.cos(t / 3100 * f.s + f.p) * 22, 1.2 + f.s * 1.6, 0, 7);
+        x.fill();
+      });
+      if (!still) requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+  }
+
   function login(signup = false, msg = '') {
-    box(`<form><h2 style="margin:0 0 4px">চাকরি প্রস্তুতি</h2><p style="margin:0 0 14px;color:#646c87">${isAdminPage ? 'অ্যাডমিন লগইন' : signup ? 'নতুন অ্যাকাউন্ট' : 'লগইন করুন'}</p>
-      ${signup ? `<input name="name" placeholder="আপনার নাম" required style="${field}">` : ''}
-      <input name="email" type="email" placeholder="ইমেইল" autocomplete="email" required style="${field}">
-      <input name="password" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)" minlength="8" required style="${field}">
-      <p role="alert" style="color:#c2372f;margin:0 0 8px;font-size:14px">${esc(msg)}</p>
-      <button style="${primary}">${signup ? 'অ্যাকাউন্ট খুলুন' : 'লগইন'}</button>
-      <button type="button" id="swap" style="${plain}">${signup ? 'আগে থেকে অ্যাকাউন্ট আছে' : 'নতুন অ্যাকাউন্ট খুলুন'}</button></form>`);
+    const password = (name, label, auto) => `<div class="jl-pw"><label>${label}<input name="${name}" type="password" minlength="8" autocomplete="${auto}" required></label><button type="button" class="jl-eye">দেখুন</button></div>`;
+    gate.style.padding = '0';
+    gate.style.placeItems = 'stretch';
+    gate.innerHTML = `<style>${nightCss}</style><div class="jl">
+      <div class="jl-hero"><canvas aria-hidden="true"></canvas><div class="jl-moon"></div>
+        <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100V62q14-22 28-4 6-40 26-30 16 6 14 34 16-14 30 8 20 10 40 9t44 7q30 8 60 3t58-8q8-30 26-26 8-30 30-22 20 10 14 36 18-6 30 14V100Z"/></svg>
+        <div class="jl-brand">চাকরি প্রস্তুতি</div>
+        <div class="jl-title"><h1>${isAdminPage ? 'অ্যাডমিন প্যানেল' : signup ? 'আজ থেকেই শুরু করুন' : 'আবার স্বাগতম'}</h1><p>সরকারি ও ব্যাংক জবের বিনামূল্যের প্রস্তুতি</p></div>
+      </div>
+      <form>
+        ${signup ? '<label>আপনার নাম<input name="name" autocomplete="name" required></label>' : ''}
+        <label>ইমেইল<input name="email" type="email" autocomplete="email" required></label>
+        ${password('password', signup ? 'পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)' : 'পাসওয়ার্ড', signup ? 'new-password' : 'current-password')}
+        ${signup ? password('confirm', 'পাসওয়ার্ড আবার লিখুন', 'new-password') : ''}
+        <p class="jl-err" role="alert">${esc(msg)}</p>
+        <button class="jl-main">${signup ? 'অ্যাকাউন্ট খুলুন' : 'লগইন করুন'}</button>
+        <div class="jl-foot">${signup ? 'আগে থেকে অ্যাকাউন্ট আছে?' : 'নতুন এখানে?'} <button type="button" id="swap">${signup ? 'লগইন করুন' : 'অ্যাকাউন্ট খুলুন'}</button></div>
+      </form></div>`;
+    const root = gate.querySelector('.jl'), form = gate.querySelector('form'), error = gate.querySelector('.jl-err');
+    fireflies(gate.querySelector('canvas'));
+    // the night dims while a hidden password is being typed
+    const lights = () => { const a = document.activeElement; root.classList.toggle('dim', !!a && a.type === 'password' && a.value !== ''); };
+    ['input', 'focusin', 'focusout'].forEach(n => form.addEventListener(n, () => setTimeout(lights)));
+    gate.querySelectorAll('.jl-eye').forEach(b => b.onclick = () => {
+      const i = b.parentElement.querySelector('input'), show = i.type === 'password';
+      i.type = show ? 'text' : 'password'; b.textContent = show ? 'লুকান' : 'দেখুন'; lights();
+    });
     gate.querySelector('#swap').onclick = () => login(!signup);
-    gate.querySelector('form').onsubmit = async e => {
+    form.onsubmit = async e => {
       e.preventDefault();
-      const f = new FormData(e.target), email = f.get('email').trim(), password = f.get('password');
+      const f = new FormData(form), email = f.get('email').trim(), pass = f.get('password');
+      if (signup && pass !== f.get('confirm')) { error.textContent = 'দুই পাসওয়ার্ড মিলছে না।'; return; }
+      const submit = form.querySelector('.jl-main'); submit.disabled = true;
       try {
-        const { data, error } = signup
-          ? await sb.auth.signUp({ email, password, options: { data: { name: f.get('name').trim() } } })
-          : await sb.auth.signInWithPassword({ email, password });
-        if (error) return login(signup, error.message);
+        const { data, error: failed } = signup
+          ? await sb.auth.signUp({ email, password: pass, options: { data: { name: f.get('name').trim() } } })
+          : await sb.auth.signInWithPassword({ email, password: pass });
+        if (failed) { error.textContent = failed.message; submit.disabled = false; return; }  // keep what was typed
         if (!data.session) return login(false, 'ইমেইলের লিংকে ক্লিক করে তারপর লগইন করুন।');
         location.reload();
       } catch (err) { problem(err); }
