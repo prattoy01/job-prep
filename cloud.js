@@ -18,6 +18,33 @@
     box(`<b>সমস্যা হয়েছে</b><p>${esc(err.message || err)}</p><button id="retry" style="${primary}">আবার চেষ্টা করুন</button>`);
     gate.querySelector('#retry').onclick = () => location.reload();
   };
+  // full-screen loader: fireflies circling a glowing light
+  function loading() {
+    const flies = Array.from({ length: 8 }, (_, i) => `<i style="--a:${i * 45}deg;--d:${-i * 0.2}s"><b></b></i>`).join('');
+    gate.style.padding = '0';
+    gate.style.placeItems = 'stretch';
+    gate.innerHTML = `<style>
+      .ld{min-height:100%;display:grid;place-content:center;justify-items:center;gap:22px;background:#0c2b2a;color:#fff;text-align:center;padding:24px}
+      .ld-ring{position:relative;width:140px;height:140px;animation:ld-spin 4s linear infinite}
+      .ld-ring i{position:absolute;inset:0;transform:rotate(var(--a))}
+      .ld-ring b{position:absolute;left:65px;top:6px;width:10px;height:10px;border-radius:50%;background:#ffd166;box-shadow:0 0 14px 5px #ffd16688;animation:ld-fly 1.6s ease-in-out infinite;animation-delay:var(--d)}
+      .ld-core{position:absolute;left:52px;top:52px;width:36px;height:36px;border-radius:50%;background:#f4f1d8;box-shadow:0 0 40px 12px #ffd16655;animation:ld-glow 1.6s ease-in-out infinite}
+      .ld p{margin:0;font-size:17px;animation:ld-fade 1.6s ease-in-out infinite}
+      .ld-slow{visibility:hidden;font-size:14px;opacity:.85;animation:ld-show 0s 15s forwards}
+      .ld-slow button{margin-top:8px;padding:8px 16px;border:1px solid #ffd166;border-radius:999px;background:none;color:#ffd166;font:inherit;cursor:pointer}
+      @keyframes ld-spin{to{transform:rotate(360deg)}}
+      @keyframes ld-fly{50%{transform:translateY(22px) scale(.55);opacity:.45}}
+      @keyframes ld-glow{50%{transform:scale(1.18)}}
+      @keyframes ld-fade{50%{opacity:.5}}
+      @keyframes ld-show{to{visibility:visible}}
+      @media(prefers-reduced-motion:reduce){.ld *{animation:none!important}.ld-slow{animation:ld-show 0s 15s forwards!important}}
+    </style>
+    <div class="ld" role="status"><div style="position:relative"><div class="ld-ring">${flies}</div><div class="ld-core"></div></div>
+      <p>ডেটা আনা হচ্ছে…</p>
+      <div class="ld-slow">বেশি সময় লাগছে। ইন্টারনেট সংযোগ দেখুন।<br><button type="button">আবার চেষ্টা করুন</button></div></div>`;
+    gate.querySelector('button').onclick = () => location.reload();
+  }
+  loading();
   if (!window.supabase) return problem('ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।');
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -205,15 +232,13 @@
     const { data: { session } } = await sb.auth.getSession();
     if (!session) return login();
     user = session.user;
-    box('<p style="margin:0">ডেটা আনা হচ্ছে…</p>');
     const profile = must(await sb.from('profiles').select('role').eq('id', user.id).single());
     if (isAdminPage && profile.role !== 'admin') {
       box(`<b>আপনার অ্যাডমিন অনুমতি নেই</b><p><a href="index.html">স্টুডেন্ট অ্যাপে যান</a></p><button id="out" style="${plain}">অন্য অ্যাকাউন্টে লগইন</button>`);
       gate.querySelector('#out').onclick = async () => { await sb.auth.signOut(); location.reload(); };
       return;
     }
-    await pullContent();
-    if (!isAdminPage) await syncState();
+    await Promise.all([pullContent(), isAdminPage ? null : syncState()]);   // fetch both at once
     const run = document.createElement('script');       // start the original app
     run.textContent = document.getElementById('app-code').textContent;
     document.body.appendChild(run);
