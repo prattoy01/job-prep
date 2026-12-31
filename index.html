@@ -727,6 +727,21 @@
             if (topicTab === 'study') renderTopicHub();
         }
 
+        // নোটের লম্বা লেখা ভাগ করে পড়ার মতো সাজায়
+        function formatNote(desc) {
+            const points = String(desc || '').split(/\s*(?:;|।|\n|(?<=[\u0980-\u09FF])\.\s)\s*/).filter(p => p.trim());
+            return points.map(p => {
+                const [head, ...rest] = p.split(/\s+=\s+/);
+                const words = head.split(/,\s*(?![^()]*\))/);
+                const left = words.length >= 5
+                    ? `<div class="flex flex-wrap gap-1.5">${words.map(w => `<span class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700">${esc(w)}</span>`).join('')}</div>`
+                    : `<div class="${rest.length ? 'font-semibold' : ''}">${esc(head)}</div>`;
+                const right = rest.length
+                    ? `<div class="mt-1.5 pl-3 border-l-4 border-emerald-500">${esc(rest.join(' = '))}</div>` : '';
+                return `<div class="py-3 first:pt-1 last:pb-0">${left}${right}</div>`;
+            }).join('');
+        }
+
         // --- TAB A2: GENERAL TOPIC STUDY NOTES & FLASHCARDS ---
         function renderGeneralTopicStudy(topicQs) {
             const notes = TOPIC_NOTES[`${activeSubject}|${activeTopic}`] || [];
@@ -735,11 +750,11 @@
                     ${notes.length ? `
                         <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/50 p-5 space-y-3">
                             <h2 class="text-base font-bold text-emerald-700 dark:text-emerald-400">📌 গুরুত্বপূর্ণ নোট ও সূত্র</h2>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div class="space-y-4 max-w-3xl">
                                 ${notes.map(n => `
-                                    <div class="p-3.5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40 space-y-1">
-                                        <div class="font-bold text-sm">${esc(n.title)}</div>
-                                        <p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">${esc(n.desc)}</p>
+                                    <div class="p-4 sm:p-5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40">
+                                        <h3 class="font-bold text-base mb-2">${esc(n.title)}</h3>
+                                        <div class="text-sm sm:text-base text-zinc-800 dark:text-zinc-200 leading-relaxed divide-y divide-emerald-200/70 dark:divide-emerald-900">${formatNote(n.desc)}</div>
                                     </div>
                                 `).join('')}
                             </div>
