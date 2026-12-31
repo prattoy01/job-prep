@@ -247,6 +247,15 @@
             animation: softGlow 6s ease-in-out infinite;
         }
     </style>
+<style>
+        /* পড়ার সুবিধা */
+        html { font-size: 17px; }
+        .text-xs, .text-\[10px\], .text-\[11px\] { font-size: .82rem !important; line-height: 1.55 !important; }
+        html:not(.dark) .text-zinc-400, html:not(.dark) .text-zinc-500 { color: #52525b; }
+        :focus-visible { outline: 3px solid #059669; outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    </style>
+    <script>try { if (localStorage.getItem('textLarge') === '1') document.documentElement.style.fontSize = '19.5px'; } catch (e) {}</script>
 </head>
 <body class="page-bg min-h-screen flex items-center justify-center sm:p-5 lg:p-8 overflow-x-hidden">
 

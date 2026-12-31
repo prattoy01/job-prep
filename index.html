@@ -28,6 +28,22 @@
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         .blur-mask { filter: blur(6px); user-select: none; transition: filter 0.2s ease; }
         .blur-mask.revealed { filter: blur(0); user-select: auto; }
+
+        /* ===== পড়ার সুবিধা ===== */
+        html { font-size: 17px; }
+        html.text-large { font-size: 19.5px; }
+        body { line-height: 1.65; }
+        .text-xs, .text-\[10px\], .text-\[11px\] { font-size: .82rem !important; line-height: 1.55 !important; }
+        .text-sm { font-size: .94rem; line-height: 1.65; }
+        html:not(.dark) .text-zinc-400 { color: #62626b; }
+        html:not(.dark) .text-zinc-500 { color: #52525b; }
+        html.dark .text-zinc-500 { color: #a1a1aa; }
+        main button, main select, main input:not([type=checkbox]):not([type=radio]), #confirmModal button { min-height: 2.6rem; }
+        header button, header a { min-width: 2.5rem; min-height: 2.5rem; }
+        #mobileNav { padding-bottom: max(.375rem, env(safe-area-inset-bottom)); }
+        #mobileNav button { min-height: 3.25rem; }
+        :focus-visible { outline: 3px solid #059669; outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
     </style>
 </head>
 <body data-page="student" class="bg-[#F8FAF9] text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen transition-colors duration-200 overflow-x-hidden">
@@ -58,6 +74,8 @@
                     class="w-9 h-9 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-200/70 dark:border-zinc-800 flex items-center justify-center text-sm transition-colors">
                     ⚙️
                 </a>
+                <button type="button" id="textSizeBtn" onclick="toggleTextSize()" aria-label="লেখা বড় বা ছোট করুন" title="লেখা বড়/ছোট" aria-pressed="false"
+                    class="w-9 h-9 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-200/70 dark:border-zinc-800 flex items-center justify-center text-sm font-bold transition-colors">অ+</button>
                 <button type="button" onclick="toggleTheme()" aria-label="থিম পরিবর্তন"
                     class="w-9 h-9 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-200/70 dark:border-zinc-800 flex items-center justify-center text-sm transition-colors">
                     <span id="themeIcon">🌙</span>
@@ -1316,5 +1334,19 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
     <script src="/config.js"></script>
     <script src="/cloud.js"></script>
+<script>
+        function applyTextSize(large) {
+            document.documentElement.classList.toggle('text-large', large);
+            const b = document.getElementById('textSizeBtn');
+            b.textContent = large ? 'অ−' : 'অ+';
+            b.setAttribute('aria-pressed', large);
+        }
+        function toggleTextSize() {
+            const large = !document.documentElement.classList.contains('text-large');
+            applyTextSize(large);
+            try { localStorage.setItem('textLarge', large ? '1' : '0'); } catch (e) {}
+        }
+        try { applyTextSize(localStorage.getItem('textLarge') === '1'); } catch (e) {}
+    </script>
 </body>
 </html>
